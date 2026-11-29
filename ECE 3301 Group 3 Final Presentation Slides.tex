@@ -127,6 +127,117 @@
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE x — Overview:
+% SPEAKER: <<Santiago>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Project Overview}{Santiago}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.2in}
+
+\begin{itemize}
+  \item Objective: Make an electronic door lock with user passcode creation and temporary lock out feature. 
+  \item Theory: FSM, EEPROM, Input Validation, Lockout Feature and PWM
+  \item Hardware: 4x3 Matrix Keypad, Servo Motor (MG90S), LCD, PIC18F, and HPC Dev Board
+\end{itemize}
+
+\noindent
+\includegraphics[height=2in]{Servo_Motor.png}
+\hfill
+\includegraphics[height=2.5in]{keypad.png}
+\hfill
+\leftskip 0in \rightskip 0in
+
+\speakernotes{<<SPEAKER\_1>>}{%
+<<Word-for-word outline speech here. Mention what each speaker will cover.>>
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE x — FSM Diagram
+% SPEAKER: Santiago
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Function State Machine Diagram}{Santiago}
+
+\leftskip 0.5in \rightskip 0.7in
+\vspace{0.15in}
+
+\begin{multicols}{2}
+\includegraphics[height=6in,width = 4.5in]{FSM Diagram.png}
+
+\columnbreak
+
+\textbf{FSM Diagram States}
+\begin{itemize}
+  \item Locked $->$ Pass code Storage  
+  \item Locked $->$ Pass code $->$ Verify $->$ Success/Error
+  \item Error $->$ Lockout
+\end{itemize}
+\end{multicols}
+
+\leftskip 0in \rightskip 0in
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE x — Check Password
+% SPEAKER: Santiago
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Verify Password}{Santiago}
+
+\leftskip 0.5in \rightskip 0.7in
+\vspace{0.15in}
+
+\begin{multicols}{2}
+\includegraphics[height=6in,width = 4.5in]{checkpassword.png}
+
+\columnbreak
+
+\textbf{About The Code}
+\begin{itemize}
+  \item Compares stored and entered PIN  
+  \item Displays "Incorrect PIN Try Again" 3 times
+  \item Unlocks the door or allows the user to change PIN
+  \item Reset the counter if correct
+\end{itemize}
+\end{multicols}
+
+\leftskip 0in \rightskip 0in
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE x — Check Password
+% SPEAKER: Santiago
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Verify Password}{Santiago}
+
+\leftskip 0.5in \rightskip 0.7in
+\vspace{0.15in}
+
+\begin{multicols}{2}
+\includegraphics[height=6in,width = 4.5in]{lockoutcode.png}
+
+\columnbreak
+
+\textbf{About The Code}
+\begin{itemize}
+  \item Stops motor from activating 
+  \item Prevent any further attempts in the system
+  \item Displays "System Locked" and "Wait 30 seconds" on the LCD
+  \textbf{Challenges and Debugging}
+  \item Didnt match frequencies
+  \item Made wait time extremely long
+\end{itemize}
+\end{multicols}
+
+\leftskip 0in \rightskip 0in
+
+\newpage
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SLIDE x — Schematic
 % SPEAKER: David
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
