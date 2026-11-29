@@ -476,6 +476,75 @@
 \end{minipage}
 \newpage
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE — Merging Everything Together
+% SPEAKER: Sophia
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Implementation and Technical Work: Merging Everything Together}
+
+\vspace{0.05in}
+
+\noindent
+\begin{minipage}[t]{0.47\textwidth}
+    \vspace{0pt}
+    {\Large
+    \begin{itemize}
+        \setlength\itemsep{0.55em}
+
+        \item \textbf{Combining separate programs:}
+        Merging multiple \texttt{main()} functions into one main program.
+
+        \item \textbf{Connecting keypad and password logic:}
+        Linking keypad input to password creation and verification.
+
+        \item \textbf{Integrating EEPROM:}
+        Connecting password storage and retrieval functions.
+
+        \item \textbf{Combining lockout functionality:}
+        Connecting password verification to the incorrect attempt counter and 30-second lockout.
+
+
+        \item \textbf{Coordinating program flow:}
+        Ensuring all modules work together in the correct sequence.
+    \end{itemize}
+    }
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.4\textwidth}
+    \vspace{2pt}
+
+    \begin{lstlisting}[
+        language=C,
+        basicstyle=\ttfamily\normalsize,
+        numbers=none,
+        frame=single,
+        breaklines=true
+    ]
+void main(void)
+{
+    // Initialize hardware
+    hardware_init();
+
+    // Retrieve saved password
+    loadPassword();
+
+    // Create password if needed
+    if (!passwordCreated)
+    {
+        createPassword();
+    }
+
+    // Main door lock operation
+    while (1)
+    {
+        // Ask user to enter password
+        enterPassword();
+    }
+}
+    \end{lstlisting}
+\end{minipage}
+
+\newpage
 
 
 
