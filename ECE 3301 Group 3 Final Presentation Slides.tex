@@ -17,19 +17,21 @@
 
 % ---------- Listings (code blocks) ----------
 \lstset{
-  language=Python,
-  basicstyle=\ttfamily\Large,
+  language=C,
+  basicstyle=\ttfamily\footnotesize,
   keywordstyle=\color{blue}\bfseries,
   commentstyle=\color{gray},
   stringstyle=\color{teal},
   numbers=left,
-  numberstyle=\Large\color{gray},
+  numberstyle=\scriptsize\color{gray},
   frame=single,
   breaklines=true,
   breakatwhitespace=true,
   columns=fullflexible,
   keepspaces=true,
-  showstringspaces=false
+  showstringspaces=false,
+  aboveskip=4pt,
+  belowskip=4pt
 }
 
 % Page style with slide numbers
@@ -41,7 +43,7 @@
 % Header (expects cpp_logo.png in same folder)
 \newcommand{\slideheader}[2]{%
 \noindent
-\includegraphics[height=0.5in]{cpp_logo.png}%
+\includegraphics[height=0.5in]{ArticlesPapers/cpp_logo.png}%
 \hspace{0.3in}%
 {\Large \uline{#1 \hfill #2}}%
 \par\vspace{0.4in}
@@ -51,7 +53,7 @@
 %  SPEAKER NOTES — toggle with \shownotestrue / \shownotesfalse
 % =========================================================================
 \newif\ifshownotes
-\shownotestrue   % set to \shownotesfalse for projected slides only
+\shownotesfalse   % set to \shownotesfalse for projected slides only
 
 \newcommand{\speakernotes}[2]{%
   % #1 = Speaker name,  #2 = Verbatim speech text
@@ -75,22 +77,21 @@
 % SLIDE 1 — Title Slide
 % SPEAKER: <<SPEAKER_1>>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\slideheader{ECE 5110 Numerical Modeling}{}
+\slideheader{ECE 3101 Intro to Microcontrollers}{}
 
 \vspace{1.0in}
 \begin{center}
-{\Huge \textbf{<<SEMINAR TITLE>>}}
+{\Huge \textbf{ECE3101 Electronic Door Lock}}
 
 \vspace{0.35in}
-{\LARGE Unit <<NN>>: <<UNIT TOPIC>>}\\
 \vspace{0.15in}
-{\LARGE \textbf{<<SUBTITLE / APPLICATION>>}}
+{\LARGE \textbf{Final Presentation}}
 
 \vspace{0.4in}
-{\Large <<Speaker1, Speaker2, Speaker3, Speaker4, Speaker5, Speaker6, Speaker7>>}
+{\Large David Lim, Jacob Hemsley-Alfaro, Jocelyn Zhu, Sophia Magana, and Santiago Deras}
 
 \vspace{0.15in}
-{\Large <<Date>>}
+{\Large 12/1/26}
 \end{center}
 
 \speakernotes{<<SPEAKER\_1>>}{%
@@ -126,10 +127,232 @@
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE x — EEPROM (write)
+% SPEAKER: David
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Implementation \& Technical Work: EEPROM}{EEPROM\_Write()}
+% \leftskip 0.7in \rightskip 0.7in
+% \vspace{0.05in}
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}[language=C]
+  void EEPROM_Write(uint16_t address, uint8_t data){
+      // wait for previous write cycles to complete
+      while(EECON1bits.WR);
+      // load 10 bit address into EEADR and EEADRH Registers
+      EEADRH = (uint8_t)((address >> 8) & 0x03);  // extract bits 8 and 9 of address
+      EEADR = (uint8_t)(address & 0xFF);  // extract bits 1-7 of address
+      
+      EEDATA = data;  // data to be written
+      
+      // point to EECON1, EEPGD: DATA EEPROM memory
+      EECON1bits.EEPGD = 0;
+      EECON1bits.CFGS = 0;
+      
+      // enable writes
+      EECON1bits.WREN = 1;
+      
+      // save global interrupt state
+      uint8_t gie_state = INTCONbits.GIE;  //GIE = global interrupts enable
+      // disable interrupts
+      INTCONbits.GIE = 0;
+      
+      //  required sequence per PIC18F46K22 Datasheet
+      EECON2 = 0x55;
+      EECON2 = 0xAA;
+      
+      // initiate write cycle
+      EECON1bits.WR = 1;
+      
+      // restore GIE
+      INTCONbits.GIE = 1;
+      // disable writes
+      EECON1bits.WREN = 0;
+  }
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Explanation}
+    \begin{itemize}
+      \setlength\itemsep{0.6em}
+      \item Waits for the \texttt{WR} bit to clear before writing
+      \item Splits the 10-bit address between \\\texttt{EEADR} and \texttt{EEADRH}
+      \item Set \texttt{EEPGD} and \texttt{CFGS} to \texttt{0} to write data to EEPROM not Flash
+      \item Uses the \texttt{0x55}/\texttt{0xAA} unlock sequence to start the write cycle
+      \item Disables interrupts via \texttt{GIE} and renables once write sequence is done
+    \end{itemize}
+  }
+\end{minipage}
+\speakernotes{<<SPEAKER\_6>>}{%
+<<Word-for-word code walkthrough speech here.>>
+}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE x — EEPROM (read)
+% SPEAKER: David
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Implementation and Technical Work: EEPROM}{EEPROM\_READ()}
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}
+  uint8_t EEPROM_Read(uint16_t address){
+  // wait for ongoing write cycles to finish
+  while (EECON1bits.WR);
+  
+  // load address to read
+  EEADRH = (uint8_t)((address >> 8) & 0x03);
+  EEADR = (uint8_t)(address & 0xFF);
+  
+  // select DATA EEPROM memory
+  EECON1bits.EEPGD = 0;
+  EECON1bits.CFGS = 0;
+  
+  // initiate read
+  EECON1bits.RD = 1;
+  
+  return EEDATA;
+  }
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Explanation}
+    \begin{itemize}
+      \item Waits for write cycles to finish
+      \item Loads 10-bit address into \texttt{EEADRH} and \texttt{EEADR}
+      \item Selects DATA EEPROM to read
+      \item reads and returns EEPROM data from \texttt{address}
+    \end{itemize}
+  }
+\end{minipage}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE x — EEPROM (read and write block)
+% SPEAKER: David
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Implementation and Technical Work: EEPROM}{Read/Write\_Block()}
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}
+  void EEPROM_WriteBlock(uint16_t address, const void *data, size_t len){
+    const uint8_t *bytes = (const uint8_t *)data;  // this is the memory address of the byte
+    for (size_t i = 0; i < len; i++){
+        // only write if byte is changed to reduce EEPROM wear
+        if (EEPROM_Read(address + i) != bytes[i]){
+            EEPROM_Write(address + i, bytes[i]);
+        }
+    }
+  }
+
+  void EEPROM_ReadBlock(uint16_t address, void *data, size_t len){
+      uint8_t *bytes = (uint8_t *)data;
+      for (size_t i = 0; i < len; i++){
+          bytes[i] = EEPROM_Read(address + i);
+      }
+  }
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Explanation}
+    \begin{itemize}
+      \item Utilizes \texttt{EEPROM\_READ()} \& \\\texttt{EEPROM\_WRITE()} to process blocks of data\
+      \item \texttt{Write\_Block()} only writes data if a byte is different to reduce EEPROM wear
+    \end{itemize}
+  }
+\end{minipage}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE x — Password Storage
+% SPEAKER: David
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Implementation and Technical Work: Password Storage}{}
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}
+  void savePassword(void){
+    // Write password into EEPROM
+    EEPROM_WriteBlock(PASSWORD_ADDRESS, savedPassword, PASSWORD_LENGTH);
+
+    // Write marker LAST to indicate valid password
+    EEPROM_Write(MARKER_ADDRESS, PASSWORD_MARKER);
+  }
+
+  // LOAD PASSWORD FROM EEPROM
+  void loadPassword(void){
+    // Check if password was previously created
+    uint8_t marker = EEPROM_Read(MARKER_ADDRESS);
+
+    if (marker == PASSWORD_MARKER){
+      // Retrieve saved password
+      EEPROM_ReadBlock(PASSWORD_ADDRESS, savedPassword, PASSWORD_LENGTH);
+      savedPassword[PASSWORD_LENGTH] = '\0';
+      passwordCreated = true;
+    }
+
+    else{
+        passwordCreated = false;
+    }
+  }
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Explanation}
+    \begin{itemize}
+      \item Writes password into EEPROM and a marker to indicate a valid password
+      \item Loads the stored password from EEPROM
+      \item If a password is stored in EEPROM it retrieves the password
+      \item Otherwise, if there is no stored password it does nothing
+    \end{itemize}
+  }
+\end{minipage}
+\newpage
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% Presentation template past this point
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SLIDE 3 — Introduction / Motivation
 % SPEAKER: <<SPEAKER_2>>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\slideheader{Why <<Topic>>?}{Introduction}
+\slideheader{Why <<test>>?}{Introduction}
 
 \leftskip 0.7in \rightskip 0.7in
 \vspace{0.15in}
@@ -348,56 +571,6 @@
 }
 
 \newpage
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 12 — Results (Part 1)
-% SPEAKER: <<SPEAKER_1>>
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\slideheader{Results: <<Result Title 1>>}{Results}
-
-\leftskip 0.7in \rightskip 0.7in
-\vspace{0.05in}
-
-\begin{center}
-\includegraphics[width=0.70\textwidth]{<<unitNN_plot1.png>>}
-\end{center}
-
-\begin{itemize}
-  \item <<Observation 1>>
-  \item <<Observation 2>>
-\end{itemize}
-
-\leftskip 0in \rightskip 0in
-
-\speakernotes{<<SPEAKER\_1>>}{%
-<<Word-for-word results discussion here.>>
-}
-
-\newpage
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 13 — Results (Part 2)
-% SPEAKER: <<SPEAKER_2>>
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\slideheader{Results: <<Result Title 2>>}{Results}
-
-\leftskip 0.7in \rightskip 0.7in
-\vspace{0.05in}
-
-\begin{center}
-\includegraphics[width=0.92\textwidth]{<<unitNN_plot2.png>>}
-\end{center}
-
-\begin{itemize}
-  \item <<Observation 1>>
-  \item <<Observation 2>>
-\end{itemize}
-
-\leftskip 0in \rightskip 0in
-
-\speakernotes{<<SPEAKER\_2>>}{%
-<<Word-for-word results discussion here.>>
-}
 
 \newpage
 
