@@ -127,6 +127,46 @@
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE x — Schematic
+% SPEAKER: David
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Circuit Schematic}{}
+\begin{center}
+\vspace{-0.2in}
+\includegraphics[width=0.95\textwidth, height=4.6in, keepaspectratio]{Schematic.png}
+\end{center}
+
+\vspace{0.1in}
+\noindent
+{\large
+\begin{minipage}[t]{0.31\textwidth}
+\textbf{3x4 Matrix Keypad}
+\begin{itemize}
+  \item Rows \texttt{R1--R4} $\rightarrow$ \texttt{RB1--RB4}
+  \item Cols \texttt{C1--C3} $\rightarrow$ \texttt{RB5--RB7}
+\end{itemize}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.34\textwidth}
+\textbf{16x2 LCD}
+\begin{itemize}
+  \item Data \texttt{DB4--DB7} $\rightarrow$ \texttt{RA4--RA7}
+  \item Control \texttt{RS} $\rightarrow$ \texttt{RD0}, \texttt{VO} $\rightarrow$ \texttt{RA0}
+\end{itemize}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.31\textwidth}
+\textbf{Servo \& Power}
+\begin{itemize}
+  \item Servo PWM $\rightarrow$ \texttt{RC2}
+  \item Dedicated battery for motor
+\end{itemize}
+\end{minipage}
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SLIDE x — EEPROM (write)
 % SPEAKER: David
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

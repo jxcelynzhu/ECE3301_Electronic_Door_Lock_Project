@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.28)  28 NOV 2026 17:25
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.28)  28 NOV 2026 19:41
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -702,17 +702,29 @@ File: ArticlesPapers/cpp_logo.png Graphic file (type png)
 <use ArticlesPapers/cpp_logo.png>
 Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 133.
 (pdftex.def)             Requested size: 72.2731pt x 36.135pt.
-LaTeX Font Info:    Font shape `OT1/cmtt/bx/n' in size <10> not available
-(Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 140.
- [3]
+<Schematic.png, id=22, 1663.71562pt x 807.015pt>
+File: Schematic.png Graphic file (type png)
+<use Schematic.png>
+Package pdftex.def Info: Schematic.png  used on input line 136.
+(pdftex.def)             Requested size: 685.35188pt x 332.44217pt.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 145.
+ (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 145.
+ (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+) [3 <./schematic.png>]
 File: ArticlesPapers/cpp_logo.png Graphic file (type png)
 <use ArticlesPapers/cpp_logo.png>
-Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 199.
+Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 173.
 (pdftex.def)             Requested size: 72.2731pt x 36.135pt.
+LaTeX Font Info:    Font shape `OT1/cmtt/bx/n' in size <10> not available
+(Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 180.
  [4]
 File: ArticlesPapers/cpp_logo.png Graphic file (type png)
 <use ArticlesPapers/cpp_logo.png>
-Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 242.
+Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 239.
 (pdftex.def)             Requested size: 72.2731pt x 36.135pt.
  [5]
 File: ArticlesPapers/cpp_logo.png Graphic file (type png)
@@ -722,71 +734,69 @@ Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 282.
  [6]
 File: ArticlesPapers/cpp_logo.png Graphic file (type png)
 <use ArticlesPapers/cpp_logo.png>
-Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 355.
+Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 322.
 (pdftex.def)             Requested size: 72.2731pt x 36.135pt.
  [7]
 File: ArticlesPapers/cpp_logo.png Graphic file (type png)
 <use ArticlesPapers/cpp_logo.png>
-Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 393.
+Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 395.
 (pdftex.def)             Requested size: 72.2731pt x 36.135pt.
  [8]
 File: ArticlesPapers/cpp_logo.png Graphic file (type png)
 <use ArticlesPapers/cpp_logo.png>
-Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 412.
+Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 433.
 (pdftex.def)             Requested size: 72.2731pt x 36.135pt.
  [9]
 File: ArticlesPapers/cpp_logo.png Graphic file (type png)
 <use ArticlesPapers/cpp_logo.png>
-Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 431.
+Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 452.
+(pdftex.def)             Requested size: 72.2731pt x 36.135pt.
+ [10]
+File: ArticlesPapers/cpp_logo.png Graphic file (type png)
+<use ArticlesPapers/cpp_logo.png>
+Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 471.
 (pdftex.def)             Requested size: 72.2731pt x 36.135pt.
 
-Underfull \hbox (badness 10000) in paragraph at lines 437--438
+Underfull \hbox (badness 10000) in paragraph at lines 477--478
  []\OT1/cmr/bx/n/24.88 <<Scenario de-scrip- 
  []
 
-[10]
-File: ArticlesPapers/cpp_logo.png Graphic file (type png)
-<use ArticlesPapers/cpp_logo.png>
-Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 463.
-(pdftex.def)             Requested size: 72.2731pt x 36.135pt.
- [11]
-File: ArticlesPapers/cpp_logo.png Graphic file (type png)
-<use ArticlesPapers/cpp_logo.png>
-Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 482.
-(pdftex.def)             Requested size: 72.2731pt x 36.135pt.
- [12]
+[11]
 File: ArticlesPapers/cpp_logo.png Graphic file (type png)
 <use ArticlesPapers/cpp_logo.png>
 Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 503.
 (pdftex.def)             Requested size: 72.2731pt x 36.135pt.
+ [12]
+File: ArticlesPapers/cpp_logo.png Graphic file (type png)
+<use ArticlesPapers/cpp_logo.png>
+Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 522.
+(pdftex.def)             Requested size: 72.2731pt x 36.135pt.
  [13]
 File: ArticlesPapers/cpp_logo.png Graphic file (type png)
 <use ArticlesPapers/cpp_logo.png>
-Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 524.
+Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 543.
 (pdftex.def)             Requested size: 72.2731pt x 36.135pt.
  [14]
 File: ArticlesPapers/cpp_logo.png Graphic file (type png)
 <use ArticlesPapers/cpp_logo.png>
-Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 545.
+Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 564.
 (pdftex.def)             Requested size: 72.2731pt x 36.135pt.
  [15]
 File: ArticlesPapers/cpp_logo.png Graphic file (type png)
 <use ArticlesPapers/cpp_logo.png>
-Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 581.
+Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 585.
 (pdftex.def)             Requested size: 72.2731pt x 36.135pt.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 587.
- (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
-File: umsa.fd 2013/01/14 v3.01 AMS symbols A
-)
-LaTeX Font Info:    Trying to load font information for U+msb on input line 587.
- (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
-File: umsb.fd 2013/01/14 v3.01 AMS symbols B
-) [16]
+ [16]
 File: ArticlesPapers/cpp_logo.png Graphic file (type png)
 <use ArticlesPapers/cpp_logo.png>
-Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 610.
+Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 621.
 (pdftex.def)             Requested size: 72.2731pt x 36.135pt.
- [17] 
+ [17]
+File: ArticlesPapers/cpp_logo.png Graphic file (type png)
+<use ArticlesPapers/cpp_logo.png>
+Package pdftex.def Info: ArticlesPapers/cpp_logo.png  used on input line 650.
+(pdftex.def)             Requested size: 72.2731pt x 36.135pt.
+ [18] 
 enddocument/afterlastpage: lastpage setting LastPage.
 (./ECE 3301 Group 3 Final Presentation Slides.aux)
  ***********
@@ -797,18 +807,18 @@ Package rerunfilecheck Info: File `"ECE 3301 Group 3 Final Presentation Slides".
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 23882 strings out of 474222
- 434713 string characters out of 5748732
+ 23908 strings out of 474222
+ 435087 string characters out of 5748732
  2114975 words of memory out of 5000000
- 45660 multiletter control sequences out of 15000+600000
- 565518 words of font info for 65 fonts, out of 8000000 for 9000
+ 45681 multiletter control sequences out of 15000+600000
+ 568934 words of font info for 79 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  83i,11n,87p,506b,1407s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr17.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1728.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm2488.pfb>
-Output written on "ECE 3301 Group 3 Final Presentation Slides.pdf" (17 pages, 121663 bytes).
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr17.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1440.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1728.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm2488.pfb>
+Output written on "ECE 3301 Group 3 Final Presentation Slides.pdf" (18 pages, 204607 bytes).
 PDF statistics:
- 260 PDF objects out of 1000 (max. 8388607)
- 222 compressed objects within 3 object streams
- 128 named destinations out of 1000 (max. 500000)
- 18 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 281 PDF objects out of 1000 (max. 8388607)
+ 234 compressed objects within 3 object streams
+ 129 named destinations out of 1000 (max. 500000)
+ 23 words of extra memory for PDF output out of 10000 (max. 10000000)
 
