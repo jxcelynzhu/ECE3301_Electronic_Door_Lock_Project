@@ -1,0 +1,839 @@
+\documentclass[a4paper,landscape,12pt]{extarticle}
+\usepackage[left=0.5in,right=0.5in,top=0.4in,bottom=0.55in]{geometry}
+
+\usepackage{graphicx}
+\usepackage[normalem]{ulem}
+\usepackage{multicol}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+
+% ---------- Listings (code blocks) ----------
+\lstset{
+  language=C,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{teal},
+  numbers=left,
+  numberstyle=\scriptsize\color{gray},
+  frame=single,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+% Page style with slide numbers
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[R]{\Large\thepage\ / \pageref*{LastPage}}
+
+% Header (uses ArticlesPapers/cpp_logo.png)
+\newcommand{\slideheader}[2]{%
+\noindent
+\includegraphics[height=0.5in]{ArticlesPapers/cpp_logo.png}%
+\hspace{0.3in}%
+{\Large \uline{#1 \hfill #2}}%
+\par\vspace{0.4in}
+}
+
+% =========================================================================
+%  SPEAKER NOTES — toggle with \shownotestrue / \shownotesfalse
+% =========================================================================
+\newif\ifshownotes
+\shownotesfalse   % set to \shownotesfalse for projected slides only
+
+\newcommand{\speakernotes}[2]{%
+  % #1 = Speaker name,  #2 = Verbatim speech text
+  \ifshownotes
+    \vfill
+    \begin{tcolorbox}[
+      colback=gray!8, colframe=gray!50,
+      title={\textbf{Speaker: #1} --- Verbatim Script},
+      fonttitle=\large, fontupper=\normalsize,
+      left=6pt, right=6pt, top=4pt, bottom=4pt
+    ]
+    #2
+    \end{tcolorbox}
+  \fi
+}
+
+\begin{document}
+\begin{huge}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 1 — Title Slide
+% SPEAKER: <<SPEAKER_1>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{ECE 3101 Intro to Microcontrollers}{}
+
+\vspace{1.0in}
+\begin{center}
+{\Huge \textbf{ECE3101 Electronic Door Lock}}
+
+\vspace{0.35in}
+\vspace{0.15in}
+{\LARGE \textbf{Final Presentation}}
+
+\vspace{0.4in}
+{\Large David Lim, Jacob Hemsley-Alfaro, Jocelyn Zhu, Sophia Magana, and Santiago Deras}
+
+\vspace{0.15in}
+{\Large 12/1/26}
+\end{center}
+
+\speakernotes{<<SPEAKER\_1>>}{%
+<<Word-for-word opening speech here.>>
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 2 — Outline
+% SPEAKER: <<SPEAKER_1>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Outline}{<<Topic>>}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.2in}
+
+\begin{itemize}
+  \item Introduction: Why <<Topic>>?
+  \item Theory: <<Main formulas / methods>>
+  \item Problem: <<Application scenario>>
+  \item Implementation: Code Walkthrough
+  \item Results: <<What is measured / plotted>>
+  \item Discussion and Conclusion
+\end{itemize}
+
+\leftskip 0in \rightskip 0in
+
+\speakernotes{<<SPEAKER\_1>>}{%
+<<Word-for-word outline speech here. Mention what each speaker will cover.>>
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 3 — Project Overview
+% SPEAKER: Santiago
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Project Overview}{Santiago}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.2in}
+
+\begin{itemize}
+  \item Objective: Make an electronic door lock with user passcode creation and temporary lock out feature. 
+  \item Theory: FSM, EEPROM, Input Validation, Lockout Feature and PWM
+  \item Hardware: 4x3 Matrix Keypad, Servo Motor (MG90S), LCD, PIC18F, and HPC Dev Board
+\end{itemize}
+
+\noindent
+\includegraphics[height=2in]{Servo_Motor.png}
+\hfill
+\includegraphics[height=2.5in]{keypad.png}
+\hfill
+\leftskip 0in \rightskip 0in
+
+\speakernotes{<<SPEAKER\_1>>}{%
+<<Word-for-word outline speech here. Mention what each speaker will cover.>>
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 4 — Function State Machine Diagram
+% SPEAKER: Santiago
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Function State Machine Diagram}{Santiago}
+
+\leftskip 0.5in \rightskip 0.7in
+\vspace{0.15in}
+
+\begin{multicols}{2}
+\includegraphics[height=6in,width = 4.5in]{FSM Diagram.png}
+
+\columnbreak
+
+\textbf{FSM Diagram States}
+\begin{itemize}
+  \item Locked $->$ Pass code Storage  
+  \item Locked $->$ Pass code $->$ Verify $->$ Success/Error
+  \item Error $->$ Lockout
+\end{itemize}
+\end{multicols}
+
+\leftskip 0in \rightskip 0in
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 5 — Verify Password (PIN Check)
+% SPEAKER: Santiago
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Verify Password}{Santiago}
+
+\leftskip 0.5in \rightskip 0.7in
+\vspace{0.15in}
+
+\begin{multicols}{2}
+\includegraphics[height=6in,width = 4.5in]{checkpassword.png}
+
+\columnbreak
+
+\textbf{About The Code}
+\begin{itemize}
+  \item Compares stored and entered PIN  
+  \item Displays "Incorrect PIN Try Again" 3 times
+  \item Unlocks the door or allows the user to change PIN
+  \item Reset the counter if correct
+\end{itemize}
+\end{multicols}
+
+\leftskip 0in \rightskip 0in
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 6 — Verify Password (Lockout)
+% SPEAKER: Santiago
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Verify Password}{Santiago}
+
+\leftskip 0.5in \rightskip 0.7in
+\vspace{0.15in}
+
+\begin{multicols}{2}
+\includegraphics[height=6in,width = 4.5in]{lockoutcode.png}
+
+\columnbreak
+
+\textbf{About The Code}
+\begin{itemize}
+  \item Stops motor from activating 
+  \item Prevent any further attempts in the system
+  \item Displays "System Locked" and "Wait 30 seconds" on the LCD
+  \textbf{Challenges and Debugging}
+  \item Didnt match frequencies
+  \item Made wait time extremely long
+\end{itemize}
+\end{multicols}
+
+\leftskip 0in \rightskip 0in
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 7 — Circuit Schematic
+% SPEAKER: David
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Circuit Schematic}{}
+\begin{center}
+\vspace{-0.2in}
+\includegraphics[width=0.95\textwidth, height=4.6in, keepaspectratio]{Schematic.png}
+\end{center}
+
+\vspace{0.1in}
+\noindent
+{\large
+\begin{minipage}[t]{0.31\textwidth}
+\textbf{3x4 Matrix Keypad}
+\begin{itemize}
+  \item Rows \texttt{R1--R4} $\rightarrow$ \texttt{RB1--RB4}
+  \item Cols \texttt{C1--C3} $\rightarrow$ \texttt{RB5--RB7}
+\end{itemize}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.34\textwidth}
+\textbf{16x2 LCD}
+\begin{itemize}
+  \item Data \texttt{DB4--DB7} $\rightarrow$ \texttt{RA4--RA7}
+  \item Control \texttt{RS} $\rightarrow$ \texttt{RD0}, \texttt{VO} $\rightarrow$ \texttt{RA0}
+\end{itemize}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.31\textwidth}
+\textbf{Servo \& Power}
+\begin{itemize}
+  \item Servo PWM $\rightarrow$ \texttt{RC2}
+  \item Dedicated battery for motor
+\end{itemize}
+\end{minipage}
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 8 — EEPROM (Write)
+% SPEAKER: David
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Implementation \& Technical Work: EEPROM}{EEPROM\_Write()}
+% \leftskip 0.7in \rightskip 0.7in
+% \vspace{0.05in}
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}[language=C]
+  void EEPROM_Write(uint16_t address, uint8_t data){
+      // wait for previous write cycles to complete
+      while(EECON1bits.WR);
+      // load 10 bit address into EEADR and EEADRH Registers
+      EEADRH = (uint8_t)((address >> 8) & 0x03);  // extract bits 8 and 9 of address
+      EEADR = (uint8_t)(address & 0xFF);  // extract bits 1-7 of address
+      
+      EEDATA = data;  // data to be written
+      
+      // point to EECON1, EEPGD: DATA EEPROM memory
+      EECON1bits.EEPGD = 0;
+      EECON1bits.CFGS = 0;
+      
+      // enable writes
+      EECON1bits.WREN = 1;
+      
+      // save global interrupt state
+      uint8_t gie_state = INTCONbits.GIE;  //GIE = global interrupts enable
+      // disable interrupts
+      INTCONbits.GIE = 0;
+      
+      //  required sequence per PIC18F46K22 Datasheet
+      EECON2 = 0x55;
+      EECON2 = 0xAA;
+      
+      // initiate write cycle
+      EECON1bits.WR = 1;
+      
+      // restore GIE
+      INTCONbits.GIE = 1;
+      // disable writes
+      EECON1bits.WREN = 0;
+  }
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Explanation}
+    \begin{itemize}
+      \setlength\itemsep{0.6em}
+      \item Waits for the \texttt{WR} bit to clear before writing
+      \item Splits the 10-bit address between \\\texttt{EEADR} and \texttt{EEADRH}
+      \item Set \texttt{EEPGD} and \texttt{CFGS} to \texttt{0} to write data to EEPROM not Flash
+      \item Uses the \texttt{0x55}/\texttt{0xAA} unlock sequence to start the write cycle
+      \item Disables interrupts via \texttt{GIE} and renables once write sequence is done
+    \end{itemize}
+  }
+\end{minipage}
+\speakernotes{<<SPEAKER\_6>>}{%
+<<Word-for-word code walkthrough speech here.>>
+}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 9 — EEPROM (Read)
+% SPEAKER: David
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Implementation and Technical Work: EEPROM}{EEPROM\_READ()}
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}
+  uint8_t EEPROM_Read(uint16_t address){
+  // wait for ongoing write cycles to finish
+  while (EECON1bits.WR);
+  
+  // load address to read
+  EEADRH = (uint8_t)((address >> 8) & 0x03);
+  EEADR = (uint8_t)(address & 0xFF);
+  
+  // select DATA EEPROM memory
+  EECON1bits.EEPGD = 0;
+  EECON1bits.CFGS = 0;
+  
+  // initiate read
+  EECON1bits.RD = 1;
+  
+  return EEDATA;
+  }
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Explanation}
+    \begin{itemize}
+      \item Waits for write cycles to finish
+      \item Loads 10-bit address into \texttt{EEADRH} and \texttt{EEADR}
+      \item Selects DATA EEPROM to read
+      \item reads and returns EEPROM data from \texttt{address}
+    \end{itemize}
+  }
+\end{minipage}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 10 — EEPROM (Read/Write Block)
+% SPEAKER: David
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Implementation and Technical Work: EEPROM}{Read/Write\_Block()}
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}
+  void EEPROM_WriteBlock(uint16_t address, const void *data, size_t len){
+    const uint8_t *bytes = (const uint8_t *)data;  // this is the memory address of the byte
+    for (size_t i = 0; i < len; i++){
+        // only write if byte is changed to reduce EEPROM wear
+        if (EEPROM_Read(address + i) != bytes[i]){
+            EEPROM_Write(address + i, bytes[i]);
+        }
+    }
+  }
+
+  void EEPROM_ReadBlock(uint16_t address, void *data, size_t len){
+      uint8_t *bytes = (uint8_t *)data;
+      for (size_t i = 0; i < len; i++){
+          bytes[i] = EEPROM_Read(address + i);
+      }
+  }
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Explanation}
+    \begin{itemize}
+      \item Utilizes \texttt{EEPROM\_READ()} \& \\\texttt{EEPROM\_WRITE()} to process blocks of data\
+      \item \texttt{Write\_Block()} only writes data if a byte is different to reduce EEPROM wear
+    \end{itemize}
+  }
+\end{minipage}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 11 — Password Storage
+% SPEAKER: David
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Implementation and Technical Work: Password Storage}{}
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}
+  void savePassword(void){
+    // Write password into EEPROM
+    EEPROM_WriteBlock(PASSWORD_ADDRESS, savedPassword, PASSWORD_LENGTH);
+
+    // Write marker LAST to indicate valid password
+    EEPROM_Write(MARKER_ADDRESS, PASSWORD_MARKER);
+  }
+
+  // LOAD PASSWORD FROM EEPROM
+  void loadPassword(void){
+    // Check if password was previously created
+    uint8_t marker = EEPROM_Read(MARKER_ADDRESS);
+
+    if (marker == PASSWORD_MARKER){
+      // Retrieve saved password
+      EEPROM_ReadBlock(PASSWORD_ADDRESS, savedPassword, PASSWORD_LENGTH);
+      savedPassword[PASSWORD_LENGTH] = '\0';
+      passwordCreated = true;
+    }
+
+    else{
+        passwordCreated = false;
+    }
+  }
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Explanation}
+    \begin{itemize}
+      \item Writes password into EEPROM and a marker to indicate a valid password
+      \item Loads the stored password from EEPROM
+      \item If a password is stored in EEPROM it retrieves the password
+      \item Otherwise, if there is no stored password it does nothing
+    \end{itemize}
+  }
+\end{minipage}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 12 — Merging Everything Together
+% SPEAKER: Sophia
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Implementation and Technical Work: Merging Everything Together}
+
+\vspace{0.05in}
+
+\noindent
+\begin{minipage}[t]{0.47\textwidth}
+    \vspace{0pt}
+    {\Large
+    \begin{itemize}
+        \setlength\itemsep{0.55em}
+
+        \item \textbf{Combining separate programs:}
+        Merging multiple \texttt{main()} functions into one main program.
+
+        \item \textbf{Connecting keypad and password logic:}
+        Linking keypad input to password creation and verification.
+
+        \item \textbf{Integrating EEPROM:}
+        Connecting password storage and retrieval functions.
+
+        \item \textbf{Combining lockout functionality:}
+        Connecting password verification to the incorrect attempt counter and 30-second lockout.
+
+
+        \item \textbf{Coordinating program flow:}
+        Ensuring all modules work together in the correct sequence.
+    \end{itemize}
+    }
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.4\textwidth}
+    \vspace{2pt}
+
+    \begin{lstlisting}[
+        language=C,
+        basicstyle=\ttfamily\normalsize,
+        numbers=none,
+        frame=single,
+        breaklines=true
+    ]
+void main(void)
+{
+    // Initialize hardware
+    hardware_init();
+
+    // Retrieve saved password
+    loadPassword();
+
+    // Create password if needed
+    if (!passwordCreated)
+    {
+        createPassword();
+    }
+
+    // Main door lock operation
+    while (1)
+    {
+        // Ask user to enter password
+        enterPassword();
+    }
+}
+    \end{lstlisting}
+\end{minipage}
+
+\newpage
+
+% Presentation template slides (13–23)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 13 — Introduction / Motivation
+% SPEAKER: <<SPEAKER_2>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Why <<test>>?}{Introduction}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.15in}
+
+\begin{multicols}{2}
+\textbf{<<Concept A>>}
+\begin{itemize}
+  \item <<Bullet 1>>
+  \item <<Bullet 2>>
+  \item <<Bullet 3>>
+\end{itemize}
+
+\columnbreak
+
+\textbf{<<Concept B>>}
+\begin{itemize}
+  \item <<Bullet 1>>
+  \item <<Bullet 2>>
+  \item <<Bullet 3>>
+\end{itemize}
+\end{multicols}
+
+\vspace{0.25in}
+\textbf{Goal:} <<One-line project goal.>>
+
+\leftskip 0in \rightskip 0in
+
+\speakernotes{<<SPEAKER\_2>>}{%
+<<Word-for-word introduction speech here.>>
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 14 — Theory (Part 1)
+% SPEAKER: <<SPEAKER_3>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{<<Theory Title 1>>}{Theory}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.1in}
+
+% <<Insert equations and bullet points for the first theory topic.>>
+
+\leftskip 0in \rightskip 0in
+
+\speakernotes{<<SPEAKER\_3>>}{%
+<<Word-for-word theory speech here.>>
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 15 — Theory (Part 2)
+% SPEAKER: <<SPEAKER_3>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{<<Theory Title 2>>}{Theory}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.1in}
+
+% <<Insert equations and bullet points for the second theory topic.>>
+
+\leftskip 0in \rightskip 0in
+
+\speakernotes{<<SPEAKER\_3>>}{%
+<<Word-for-word theory speech here.>>
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 16 — Problem Definition
+% SPEAKER: <<SPEAKER_4>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Problem: <<Problem Title>>}{<<Application>>}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.05in}
+
+\begin{multicols}{2}
+\textbf{<<Scenario description>>}
+
+% <<Equations, data tables, or diagrams>>
+
+\columnbreak
+
+\textbf{Pipeline:}
+\begin{enumerate}
+  \item <<Step 1>>
+  \item <<Step 2>>
+  \item <<Step 3>>
+\end{enumerate}
+\end{multicols}
+
+\leftskip 0in \rightskip 0in
+
+\speakernotes{<<SPEAKER\_4>>}{%
+<<Word-for-word problem-definition speech here.>>
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 17 — Key Formula / Matrix Calculation
+% SPEAKER: <<SPEAKER_5>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{<<Formula / Matrix Title>>}{<<Subtopic>>}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.1in}
+
+% <<Insert the core mathematical derivation or matrix equation.>>
+
+\leftskip 0in \rightskip 0in
+
+\speakernotes{<<SPEAKER\_5>>}{%
+<<Word-for-word formula explanation speech here.>>
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 18 — Implementation (Part 1)
+% SPEAKER: <<SPEAKER_6>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Implementation: <<Method Name(s)>>}{}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.05in}
+
+\begin{lstlisting}
+# <<Paste key code from lib/tools.py>>
+\end{lstlisting}
+
+\leftskip 0in \rightskip 0in
+
+\speakernotes{<<SPEAKER\_6>>}{%
+<<Word-for-word code walkthrough speech here.>>
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 19 — Implementation (Part 2)
+% SPEAKER: <<SPEAKER_6>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Implementation: <<Method Name(s)>>}{}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.05in}
+
+\begin{lstlisting}
+# <<Paste additional code>>
+\end{lstlisting}
+
+\leftskip 0in \rightskip 0in
+
+\speakernotes{<<SPEAKER\_6>>}{%
+<<Word-for-word code walkthrough speech (cont.) here.>>
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 20 — Implementation (Part 3) / Demo
+% SPEAKER: <<SPEAKER_7>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Implementation: <<Additional Code or Demo>>}{}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.05in}
+
+\begin{lstlisting}
+# <<Paste additional code or demo pipeline>>
+\end{lstlisting}
+
+\leftskip 0in \rightskip 0in
+
+\speakernotes{<<SPEAKER\_7>>}{%
+<<Word-for-word speech. Include [DEMO CUE] markers if running a live demo.>>
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 21 — Live Demo (if applicable)
+% SPEAKER: <<SPEAKER_4>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Live Demo (<<demo\_script.py>>)}{Demo}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.1in}
+
+\begin{multicols}{2}
+\textbf{Pipeline:}
+\begin{enumerate}
+  \item <<Step 1>>
+  \item <<Step 2>>
+  \item <<Step 3>>
+\end{enumerate}
+
+\columnbreak
+
+\textbf{Key Settings:}
+\begin{itemize}
+  \item <<Parameter 1>>
+  \item <<Parameter 2>>
+\end{itemize}
+\end{multicols}
+
+\leftskip 0in \rightskip 0in
+
+\speakernotes{<<SPEAKER\_4>>}{%
+<<Word-for-word demo speech.  Include [DEMO CUE: ...] markers.>>
+}
+
+\newpage
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 22 — Comparison Table
+% SPEAKER: <<SPEAKER_5>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Method Comparison}{<<Subtopic>>}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.15in}
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Method} & \textbf{<<Col2>>} & \textbf{<<Col3>>} & \textbf{<<Col4>>} \\
+\midrule
+<<Row 1>> \\
+<<Row 2>> \\
+<<Row 3>> \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\leftskip 0in \rightskip 0in
+
+\speakernotes{<<SPEAKER\_5>>}{%
+<<Word-for-word comparison speech here.>>
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 23 — Discussion and Conclusion
+% SPEAKER: <<SPEAKER_7>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Discussion and Conclusion}{}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.05in}
+
+\begin{multicols}{2}
+\textbf{Key Findings}
+\begin{itemize}
+  \item <<Finding 1>>
+  \item <<Finding 2>>
+  \item <<Finding 3>>
+\end{itemize}
+
+\columnbreak
+
+\textbf{Conclusion}
+\begin{itemize}
+  \item <<Conclusion 1>>
+  \item <<Conclusion 2>>
+  \item <<Conclusion 3>>
+\end{itemize}
+\end{multicols}
+
+\leftskip 0in \rightskip 0in
+
+\speakernotes{<<SPEAKER\_7>>}{%
+<<Word-for-word conclusion speech here. End with ``Thank you ... any questions?''>>
+}
+
+\end{huge}
+\end{document}
