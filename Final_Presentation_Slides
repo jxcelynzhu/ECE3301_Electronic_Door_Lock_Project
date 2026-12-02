@@ -1,0 +1,820 @@
+\documentclass[a4paper,landscape,12pt]{extarticle}
+\usepackage[left=0.5in,right=0.5in,top=0.4in,bottom=0.55in]{geometry}
+
+\usepackage{graphicx}
+\usepackage[normalem]{ulem}
+\usepackage{multicol}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+
+% ---------- Listings (code blocks) ----------
+\lstset{
+  language=C,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{teal},
+  numbers=left,
+  numberstyle=\scriptsize\color{gray},
+  frame=single,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+% Page style with slide numbers
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[R]{\Large\thepage\ / \pageref*{LastPage}}
+
+% Header (uses ArticlesPapers/cpp_logo.png)
+\newcommand{\slideheader}[2]{%
+\noindent
+
+\hspace{0.3in}%
+{\Large \uline{#1 \hfill #2}}%
+\par\vspace{0.4in}
+}
+
+% =========================================================================
+%  SPEAKER NOTES — toggle with \shownotestrue / \shownotesfalse
+% =========================================================================
+\newif\ifshownotes
+\shownotesfalse   % set to \shownotesfalse for projected slides only
+
+\newcommand{\speakernotes}[2]{%
+  % #1 = Speaker name,  #2 = Verbatim speech text
+  \ifshownotes
+    \vfill
+    \begin{tcolorbox}[
+      colback=gray!8, colframe=gray!50,
+      title={\textbf{Speaker: #1} --- Verbatim Script},
+      fonttitle=\large, fontupper=\normalsize,
+      left=6pt, right=6pt, top=4pt, bottom=4pt
+    ]
+    #2
+    \end{tcolorbox}
+  \fi
+}
+
+\begin{document}
+\begin{huge}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 1 — Title Slide
+% SPEAKER: <<SPEAKER_1>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{ECE 3101 Intro to Microcontrollers}{}
+
+\vspace{1.0in}
+\begin{center}
+{\Huge \textbf{ECE3101 Electronic Door Lock}}
+
+\vspace{0.35in}
+\vspace{0.15in}
+{\LARGE \textbf{Final Presentation}}
+
+\vspace{0.4in}
+{\Large David Lim, Jacob Hemsley-Alfaro, Jocelyn Zhu, Sophia Magana, and Santiago Deras}
+
+\vspace{0.15in}
+{\Large 12/1/26}
+\end{center}
+
+\speakernotes{<<SPEAKER\_1>>}{%
+<<Word-for-word opening speech here.>>
+}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 2 — Project Overview
+% SPEAKER: Santiago
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Project Overview}: Objective, Theory, Hardware}{Santiago}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.2in}
+
+\begin{itemize}
+  \item Objective: Make an electronic door lock with user passcode creation and temporary lock out feature. 
+  \item Theory: FSM, EEPROM, Input Validation, Lockout Feature and PWM
+  \item Hardware: 4x3 Matrix Keypad, Servo Motor (MG90S), LCD, PIC18F, and HPC Dev Board
+\end{itemize}
+
+\noindent
+\includegraphics[height=4in]{Servo_Motor.png}
+\hfill
+\includegraphics[height=4in]{keypad.png}
+\hfill
+\leftskip 1in \rightskip 1in
+
+\speakernotes{<<SPEAKER\_1>>}{%
+<<Word-for-word outline speech here. Mention what each speaker will cover.>>
+}
+
+\newpage
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 6 — Function State Machine Diagram
+% SPEAKER: Santiago
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{System Design}: Function State Machine Diagram}{Santiago}
+
+\leftskip 0.5in \rightskip 0.7in
+\vspace{0.15in}
+
+\begin{multicols}{2}
+\includegraphics[height=5in,width = 4in]{FSM Diagram.png}
+
+\columnbreak
+
+\textbf{FSM Diagram States}
+\begin{itemize}
+  \item Locked $->$ Pass code Storage  
+  \item Locked $->$ Pass code $->$ Verify $->$ Success/Error
+  \item Error $->$ Lockout
+\end{itemize}
+\end{multicols}
+
+\leftskip 0in \rightskip 0in
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 6 — Circuit Schematic
+% SPEAKER: David
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{System Design}: Circuit Schematic}{}
+\begin{center}
+\vspace{-0.2in}
+\includegraphics[width=0.95\textwidth, height=4.6in, keepaspectratio]{schematic.png}
+\end{center}
+
+\vspace{0.1in}
+\noindent
+{\large
+\begin{minipage}[t]{0.31\textwidth}
+\textbf{3x4 Matrix Keypad}
+\begin{itemize}
+  \item Rows \texttt{R1--R4} $\rightarrow$ \texttt{RB1--RB4}
+  \item Cols \texttt{C1--C3} $\rightarrow$ \texttt{RB5--RB7}
+\end{itemize}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.34\textwidth}
+\textbf{16x2 LCD}
+\begin{itemize}
+  \item Data \texttt{DB4--DB7} $\rightarrow$ \texttt{RA4--RA7}
+  \item Control \texttt{RS} $\rightarrow$ \texttt{RD0}, \texttt{VO} $\rightarrow$ \texttt{RA0}
+\end{itemize}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.31\textwidth}
+\textbf{Servo \& Power}
+\begin{itemize}
+  \item Servo PWM $\rightarrow$ \texttt{RC2}
+  \item Dedicated battery for motor
+\end{itemize}
+\end{minipage}
+}
+
+\newpage
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 8 — Keypad Configuration
+% SPEAKER: Jocelyn
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Implementation and Technical Work}: Keypad Configuration}{Jocelyn}
+
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}[language=C]
+    char keypad_get_key(void)
+    {
+        char pressedKey = 0;
+        uint8_t columnMask = 0; 
+
+        for (uint8_t row = 0; row < 4; row++)
+        {
+            // Set all keypad rows HIGH
+            LATB = 0x1E;
+
+            // Set selected row LOW
+            if (row == 0)
+            {
+                LATBbits.LATB1 = 0;
+            }
+            else if (row == 1)
+            {
+                LATBbits.LATB2 = 0;
+            }
+            else if (row == 2)
+            {
+                LATBbits.LATB3 = 0;
+            }
+            else
+            {
+                LATBbits.LATB4 = 0;
+            }
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Overview}
+    \begin{itemize}
+      \setlength\itemsep{0.6em}
+      \item Purpose of \textbf{keypad\_get\_key()}: To identify and store the pressed key
+      \item Scans through all 4 keypad rows
+      \item Sets all row outputs to HIGH
+      \item Sets the selected row to LOW to scan one row at a time
+    \end{itemize}
+  }
+\end{minipage}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 9 — Keypad Configuration (cont.)
+% SPEAKER: Jocelyn
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Implementation and Technical Work}: Keypad Configuration (cont.)}{Jocelyn}
+
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}[language=C]
+        __delay_us(20);
+
+        // Check keypad columns
+        if (PORTBbits.RB5 == 0)
+        {
+            pressedKey = keys[row][0];
+            columnMask = 0x20;
+        }
+        else if (PORTBbits.RB6 == 0)
+        {
+            pressedKey = keys[row][1];
+            columnMask = 0x40;
+        }
+        else if (PORTBbits.RB7 == 0)
+        {
+            pressedKey = keys[row][2];
+            columnMask = 0x80;
+        }
+
+        if (pressedKey != 0)
+        {
+            break;
+        }
+    }
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Overview}
+    \begin{itemize}
+      \setlength\itemsep{0.6em}
+      \item Scans each column input 
+      \item Stores the pressed key when a column input set to LOW is identified
+      \item Identifies the column where the key has been detected by assigning a column mask
+    \end{itemize}
+  }
+\end{minipage}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 11 — Keypad Testing: Circuit Setup
+% SPEAKER: Jocelyn
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Testing Keypad Configuration}: Circuit Setup}{Jocelyn}
+
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \centering
+  \includegraphics[width=\linewidth,height=5.5in,keepaspectratio]{keypad_testing.jpg}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Test Circuit Setup}
+    \begin{itemize}
+      \setlength\itemsep{0.6em}
+      \item Connected keypad to PORTB of the PIC18F46K22 using row outputs and column inputs.
+      \item Pull-up resistors maintain HIGH column inputs when no key is pressed.
+      \item Four LEDs connected to PORTC display the binary representation of the selected key.
+    \end{itemize}
+  }
+\end{minipage}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 12 — Keypad Testing: Code Implementation
+% SPEAKER: Jocelyn
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Testing Keypad Configuration}: Code}{Jocelyn}
+
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}[language=C, breaklines=true]
+        // Checking which column is LOW
+        int col = 3;
+        if (PORTBbits.RB5 == 0) {
+            col = 0;
+        }
+        else if (PORTBbits.RB6 == 0) {
+            col = 1;
+        }
+        else if (PORTBbits.RB7 == 0) {
+            col = 2;
+        }
+
+        // Storing selected key
+        if (col != 3) {
+            selected_key = keys[row][col]; // Stores value of the selected key
+            LATC = selected_key; // Binary representation of selected key is shown on the LEDs
+            return selected_key;
+        }
+    }
+}
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Test Code Implementation}
+    \begin{itemize}
+      \setlength\itemsep{0.6em}
+      \item Stores the detected key value.
+      \item Assigns the key value to LATC for binary LED display.
+    \end{itemize}
+  }
+\end{minipage}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 13 — Verify Password (PIN Check)
+% SPEAKER: Santiago
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{ Implementation and Technical Work}: Verify Password}{Santiago}
+
+\leftskip 0.5in \rightskip 0.7in
+\vspace{0.15in}
+
+\begin{multicols}{2}
+\includegraphics[height=6in,width = 4.5in]{checkpassword.png}
+
+\columnbreak
+
+\textbf{About The Code}
+\begin{itemize}
+  \item Compares stored and entered PIN  
+  \item Displays "Incorrect PIN Try Again" 3 times
+  \item Unlocks the door or allows the user to change PIN
+  \item Reset the counter if correct
+\end{itemize}
+\end{multicols}
+
+\leftskip 0in \rightskip 0in
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 13 — Verify Password (Lockout)
+% SPEAKER: Santiago
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Implementation and Technical Work}: Verify Password}{Santiago}
+
+\leftskip 0.5in \rightskip 0.7in
+\vspace{0.15in}
+
+\begin{multicols}{2}
+\includegraphics[height=3in,width = 4.5in]{lockoutcode.png}
+
+\columnbreak
+
+\textbf{About The Code}
+\begin{itemize}
+  \item Stops motor from activating 
+  \item Prevent any further attempts in the system
+  \item Displays "System Locked" and "Wait 30 seconds" on the LCD
+\end{itemize}
+
+\vspace{0.5in}
+\textbf{Challenges and Debugging}
+\begin{itemize}
+  \item Didnt match frequencies
+  \item Made wait time extremely long
+\end{itemize}
+\end{multicols}
+
+\leftskip 0in \rightskip 0in
+
+\newpage
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 14 — EEPROM (Write)
+% SPEAKER: David
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Implementation and Technical Work}: EEPROM}{David}
+% \leftskip 0.7in \rightskip 0.7in
+% \vspace{0.05in}
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}[language=C]
+  void EEPROM_Write(uint16_t address, uint8_t data){
+      // wait for previous write cycles to complete
+      while(EECON1bits.WR);
+      // load 10 bit address into EEADR and EEADRH Registers
+      EEADRH = (uint8_t)((address >> 8) & 0x03);  // extract bits 8 and 9 of address
+      EEADR = (uint8_t)(address & 0xFF);  // extract bits 1-7 of address
+      
+      EEDATA = data;  // data to be written
+      
+      // point to EECON1, EEPGD: DATA EEPROM memory
+      EECON1bits.EEPGD = 0;
+      EECON1bits.CFGS = 0;
+      
+      // enable writes
+      EECON1bits.WREN = 1;
+      
+      // save global interrupt state
+      uint8_t gie_state = INTCONbits.GIE;  //GIE = global interrupts enable
+      // disable interrupts
+      INTCONbits.GIE = 0;
+      
+      //  required sequence per PIC18F46K22 Datasheet
+      EECON2 = 0x55;
+      EECON2 = 0xAA;
+      
+      // initiate write cycle
+      EECON1bits.WR = 1;
+      
+      // restore GIE
+      INTCONbits.GIE = 1;
+      // disable writes
+      EECON1bits.WREN = 0;
+  }
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Explanation}
+    \begin{itemize}
+      \setlength\itemsep{0.6em}
+      \item Waits for the \texttt{WR} bit to clear before writing
+      \item Splits the 10-bit address between \\\texttt{EEADR} and \texttt{EEADRH}
+      \item Set \texttt{EEPGD} and \texttt{CFGS} to \texttt{0} to write data to EEPROM not Flash
+      \item Uses the \texttt{0x55}/\texttt{0xAA} unlock sequence to start the write cycle
+      \item Disables interrupts via \texttt{GIE} and renables once write sequence is done
+    \end{itemize}
+  }
+\end{minipage}
+\speakernotes{<<SPEAKER\_6>>}{%
+<<Word-for-word code walkthrough speech here.>>
+}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 15 — EEPROM (Read)
+% SPEAKER: David
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Implementation and Technical Work}: EEPROM}{David}
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}
+  uint8_t EEPROM_Read(uint16_t address){
+  // wait for ongoing write cycles to finish
+  while (EECON1bits.WR);
+  
+  // load address to read
+  EEADRH = (uint8_t)((address >> 8) & 0x03);
+  EEADR = (uint8_t)(address & 0xFF);
+  
+  // select DATA EEPROM memory
+  EECON1bits.EEPGD = 0;
+  EECON1bits.CFGS = 0;
+  
+  // initiate read
+  EECON1bits.RD = 1;
+  
+  return EEDATA;
+  }
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Explanation}
+    \begin{itemize}
+      \item Waits for write cycles to finish
+      \item Loads 10-bit address into \texttt{EEADRH} and \texttt{EEADR}
+      \item Selects DATA EEPROM to read
+      \item reads and returns EEPROM data from \texttt{address}
+    \end{itemize}
+  }
+\end{minipage}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 16 — EEPROM (Read/Write Block)
+% SPEAKER: David
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Implementation and Technical Work}: EEPROM}{David}
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}
+  void EEPROM_WriteBlock(uint16_t address, const void *data, size_t len){
+    const uint8_t *bytes = (const uint8_t *)data;  // this is the memory address of the byte
+    for (size_t i = 0; i < len; i++){
+        // only write if byte is changed to reduce EEPROM wear
+        if (EEPROM_Read(address + i) != bytes[i]){
+            EEPROM_Write(address + i, bytes[i]);
+        }
+    }
+  }
+
+  void EEPROM_ReadBlock(uint16_t address, void *data, size_t len){
+      uint8_t *bytes = (uint8_t *)data;
+      for (size_t i = 0; i < len; i++){
+          bytes[i] = EEPROM_Read(address + i);
+      }
+  }
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Explanation}
+    \begin{itemize}
+      \item Utilizes \texttt{EEPROM\_READ()} \& \\\texttt{EEPROM\_WRITE()} to process blocks of data\
+      \item \texttt{Write\_Block()} only writes data if a byte is different to reduce EEPROM wear
+    \end{itemize}
+  }
+\end{minipage}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 17 — Password Storage
+% SPEAKER: David
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Implementation and Technical Work}: Password Storage}{David}
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}
+  void savePassword(void){
+    // Write password into EEPROM
+    EEPROM_WriteBlock(PASSWORD_ADDRESS, savedPassword, PASSWORD_LENGTH);
+
+    // Write marker LAST to indicate valid password
+    EEPROM_Write(MARKER_ADDRESS, PASSWORD_MARKER);
+  }
+
+  // LOAD PASSWORD FROM EEPROM
+  void loadPassword(void){
+    // Check if password was previously created
+    uint8_t marker = EEPROM_Read(MARKER_ADDRESS);
+
+    if (marker == PASSWORD_MARKER){
+      // Retrieve saved password
+      EEPROM_ReadBlock(PASSWORD_ADDRESS, savedPassword, PASSWORD_LENGTH);
+      savedPassword[PASSWORD_LENGTH] = '\0';
+      passwordCreated = true;
+    }
+
+    else{
+        passwordCreated = false;
+    }
+  }
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Explanation}
+    \begin{itemize}
+      \item Writes password into EEPROM and a marker to indicate a valid password
+      \item Loads the stored password from EEPROM
+      \item If a password is stored in EEPROM it retrieves the password
+      \item Otherwise, if there is no stored password it does nothing
+    \end{itemize}
+  }
+\end{minipage}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 18 — Merging Everything Together
+% SPEAKER: Sophia
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Implementation and Technical Work}: Merging Everything Together}{Sophia}
+
+\vspace{0.05in}
+
+\noindent
+\begin{minipage}[t]{0.47\textwidth}
+    \vspace{0pt}
+    {\Large
+    \begin{itemize}
+        \setlength\itemsep{0.55em}
+
+        \item \textbf{Combining separate programs:}
+        Merging multiple \texttt{main()} functions into one main program.
+
+        \item \textbf{Connecting keypad and password logic:}
+        Linking keypad input to password creation and verification.
+
+        \item \textbf{Integrating EEPROM:}
+        Connecting password storage and retrieval functions.
+
+        \item \textbf{Combining lockout functionality:}
+        Connecting password verification to the incorrect attempt counter and 30-second lockout.
+
+
+        \item \textbf{Coordinating program flow:}
+        Ensuring all modules work together in the correct sequence.
+    \end{itemize}
+    }
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.4\textwidth}
+    \vspace{2pt}
+
+    \begin{lstlisting}[
+        language=C,
+        basicstyle=\ttfamily\normalsize,
+        numbers=none,
+        frame=single,
+        breaklines=true
+    ]
+void main(void)
+{
+    // Initialize hardware
+    hardware_init();
+
+    // Retrieve saved password
+    loadPassword();
+
+    // Create password if needed
+    if (!passwordCreated)
+    {
+        createPassword();
+    }
+
+    // Main door lock operation
+    while (1)
+    {
+        // Ask user to enter password
+        enterPassword();
+    }
+}
+    \end{lstlisting}
+\end{minipage}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 10 — Challenge & Debugging
+% SPEAKER: Jocelyn
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Challenges and Debugging}: Keypad Configuration}{Sophia}
+
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}[language=C]
+    if (pressedKey != 0)
+    {
+        // CHANGED: Keep the selected row LOW while confirming the press.
+        __delay_ms(30);
+        if ((PORTB & columnMask) != 0)
+        {
+            LATB = 0x1E;
+            return 0;
+        }
+
+        // CHANGED: All rows LOW lets us detect any key still being held.
+        LATB = 0x00;
+        __delay_us(20);
+
+        // CHANGED: Require 30 consecutive milliseconds with every key released.
+        uint8_t releasedMs = 0;
+        while (releasedMs < 30)
+        {
+            if ((PORTB & 0xE0) == 0xE0)
+                releasedMs++;
+            else
+                releasedMs = 0;
+            __delay_ms(1);
+        }
+    }
+
+    LATB = 0x1E; // CHANGED: Restore rows only after the key has been released.
+    return pressedKey;
+}
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Overview}
+    \begin{itemize}
+      \setlength\itemsep{0.6em}
+      \item Uses the column mask to verify the key is still pressed
+      \item Sets all row outputs to LOW to detect held keys
+      \item Requires all keys to be released for 30 ms to prevent repeated inputs
+      \item Restores row outputs to HIGH and returns the pressed key value
+    \end{itemize}
+  }
+\end{minipage}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 23 — Final Status and Evaluation
+% SPEAKER: <<  >>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{Final Status and Evaluation}{}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.05in}
+
+\begin{multicols}{2}
+\textbf{Final Status}
+\begin{itemize}
+  \item <<Finding 1>>
+  \item <<Finding 2>>
+  \item <<Finding 3>>
+\end{itemize}
+
+\columnbreak
+
+\textbf{Evaluation}
+\begin{itemize}
+  \item <<Conclusion 1>>
+  \item <<Conclusion 2>>
+  \item <<Conclusion 3>>
+\end{itemize}
+\end{multicols}
+
+\leftskip 0in \rightskip 0in
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 24 — Conclusion
+% SPEAKER: <<SPEAKER_7>>
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Conclusion}}{}
+
+\leftskip 0.7in \rightskip 0.7in
+\vspace{0.05in}
+
+
+\textbf{Conclusion}
+\begin{itemize}
+  \item <<Conclusion 1>>
+  \item <<Conclusion 2>>
+  \item <<Conclusion 3>>
+\end{itemize}
+
+\leftskip 0in \rightskip 0in
+
+\end{huge}
+\end{document}
