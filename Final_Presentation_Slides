@@ -399,7 +399,7 @@
 
 \columnbreak
 
-\textbf{About The Code}
+\textbf{Code Overview}
 \begin{itemize}
   \item Compares stored and entered PIN  
   \item Displays "Incorrect PIN Try Again" 3 times
@@ -426,7 +426,7 @@
 
 \columnbreak
 
-\textbf{About The Code}
+\textbf{Code Overview}
 \begin{itemize}
   \item Stops motor from activating 
   \item Prevent any further attempts in the system
@@ -785,7 +785,7 @@ void main(void)
 \begin{multicols}{2}
 \textbf{Final Status}
 \begin{itemize}
-  \item <<Finding 1>>
+  \item Implemented password verification and a 30 second lockout after three failed attempts
   \item <<Finding 2>>
   \item <<Finding 3>>
 \end{itemize}
@@ -794,7 +794,7 @@ void main(void)
 
 \textbf{Evaluation}
 \begin{itemize}
-  \item <<Conclusion 1>>
+  \item Improved system security by preventing continuous incorrect PIN attempts.
   \item <<Conclusion 2>>
   \item <<Conclusion 3>>
 \end{itemize}
