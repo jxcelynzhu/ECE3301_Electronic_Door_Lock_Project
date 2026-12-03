@@ -139,14 +139,16 @@
 \vspace{0.15in}
 
 \begin{multicols}{2}
-\includegraphics[height=5in,width = 4in]{FSM Diagram.png}
+\includegraphics[height=5in,width = 4in]{newFSM.png}
 
 \columnbreak
 
 \textbf{FSM Diagram States}
 \begin{itemize}
-  \item Locked $->$ Pass code Storage  
+  \item Locked $->$ Set Pass Code  
   \item Locked $->$ Pass code $->$ Verify $->$ Success/Error
+  \item Success $->$ Unlocked
+  \item Success $->$ Set Pass Code
   \item Error $->$ Lockout
 \end{itemize}
 \end{multicols}
