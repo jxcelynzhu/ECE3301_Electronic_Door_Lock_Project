@@ -324,9 +324,15 @@
     \begin{itemize}
       \setlength\itemsep{0.6em}
       \item Connected keypad to PORTB of the PIC18F46K22 using row outputs and column inputs.
-      \item Pull-up resistors maintain HIGH column inputs when no key is pressed.
       \item Four LEDs connected to PORTC display the binary representation of the selected key.
     \end{itemize}
+    \textbf{Challenges/Debugging}
+    \begin{itemize}
+      \setlength\itemsep{0.6em}
+      \item Issue: Test LEDs did not display correct patterns corresponding to the pressed key
+      \item Solution: Added pull-up resistors to maintain HIGH column inputs when no key is pressed and correctly set selected column input to LOW
+    \end{itemize}
+
   }
 \end{minipage}
 
@@ -809,9 +815,9 @@ void main(void)
 
 \textbf{Conclusion}
 \begin{itemize}
-  \item <<Conclusion 1>>
-  \item <<Conclusion 2>>
-  \item <<Conclusion 3>>
+  \item Final outcome: 
+  \item Learned how to better define the system behavior using a FSM
+  \item Developed ability to debug and test software implementation by building test circuits 
 \end{itemize}
 
 \leftskip 0in \rightskip 0in
