@@ -130,7 +130,7 @@
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 6 — Function State Machine Diagram
+% SLIDE 3 — Function State Machine Diagram
 % SPEAKER: Santiago
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{System Design}: Function State Machine Diagram}{Santiago}
@@ -158,7 +158,7 @@
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 6 — Circuit Schematic
+% SLIDE 4 — Circuit Schematic
 % SPEAKER: David
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{System Design}: Circuit Schematic}{}
@@ -199,7 +199,7 @@
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 8 — Keypad Configuration
+% SLIDE 5 — Keypad Configuration
 % SPEAKER: Jocelyn
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{Implementation and Technical Work}: Keypad Configuration}{Jocelyn}
@@ -255,7 +255,7 @@
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 9 — Keypad Configuration (cont.)
+% SLIDE 6 — Keypad Configuration (cont.)
 % SPEAKER: Jocelyn
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{Implementation and Technical Work}: Keypad Configuration (cont.)}{Jocelyn}
@@ -307,7 +307,7 @@
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 11 — Keypad Testing: Circuit Setup
+% SLIDE 7 — Keypad Testing: Circuit Setup
 % SPEAKER: Jocelyn
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{Testing Keypad Configuration}: Circuit Setup}{Jocelyn}
@@ -341,7 +341,7 @@
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 12 — Keypad Testing: Code Implementation
+% SLIDE 8 — Keypad Testing: Code Implementation
 % SPEAKER: Jocelyn
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{Testing Keypad Configuration}: Code}{Jocelyn}
@@ -388,7 +388,7 @@
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 13 — Verify Password (PIN Check)
+% SLIDE 9 — Verify Password (PIN Check)
 % SPEAKER: Santiago
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{ Implementation and Technical Work}: Verify Password}{Santiago}
@@ -415,7 +415,7 @@
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 13 — Verify Password (Lockout)
+% SLIDE 10 — Verify Password (Lockout)
 % SPEAKER: Santiago
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{Implementation and Technical Work}: Verify Password}{Santiago}
@@ -449,7 +449,7 @@
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 14 — EEPROM (Write)
+% SLIDE 11 — EEPROM (Write)
 % SPEAKER: David
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{Implementation and Technical Work}: EEPROM}{David}
@@ -515,7 +515,7 @@
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 15 — EEPROM (Read)
+% SLIDE 12 — EEPROM (Read)
 % SPEAKER: David
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{Implementation and Technical Work}: EEPROM}{David}
@@ -558,7 +558,7 @@
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 16 — EEPROM (Read/Write Block)
+% SLIDE 13 — EEPROM (Read/Write Block)
 % SPEAKER: David
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{Implementation and Technical Work}: EEPROM}{David}
@@ -598,7 +598,7 @@
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 17 — Password Storage
+% SLIDE 14 — Password Storage
 % SPEAKER: David
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{Implementation and Technical Work}: Password Storage}{David}
@@ -648,7 +648,192 @@
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 18 — Merging Everything Together
+% SLIDE 15 — PWM for Servo
+% SPEAKER: Jacob
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Implementation and Technical Work}: PWM signal specifications}{Jacob}
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}
+  #define SERVO_FRAME_US       20000U
+#define SERVO_LOCKED_US       1500U
+#define SERVO_UNLOCKED_US      500U
+
+static volatile uint16_t servoRequestedTicks = SERVO_LOCKED_US / 2U;
+static uint16_t servoActiveTicks = SERVO_LOCKED_US / 2U;
+static uint16_t servoCompareTicks = 1000U;
+static bool servoHigh = false;
+
+
+  \end{lstlisting}
+  \par\vspace{0.20in}
+  {\centering
+    \includegraphics[width=0.96\linewidth]{SERVO_SIGNAL_SPECS.png}\par
+  }
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Explanation}
+    \begin{itemize}
+      \item The frame of the signal for PWM control is noted by the servo specifications
+      \item When system is in locked state, the HIGH is 1.5ms to keep servo horn in horizontal position
+      \item When system is in unlocked state, the HIGH is 0.5ms to keep servo in vertical position
+    \end{itemize}
+  }
+\end{minipage}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 16 — PWM for Servo
+% SPEAKER: Jacob
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Implementation and Technical Work}: Servo initialization}{Jacob}
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}
+  void servo_init(void)
+{
+    CCP1CON = 0x00;
+    LATCbits.LATC2 = 0;
+    TRISCbits.TRISC2 = 0;
+
+    T1CON = 0x32;
+    T1GCON = 0x00;
+    PIE1bits.TMR1IE = 0;
+    CCPTMRS0bits.C1TSEL = 0;
+    TMR1H = 0;
+    TMR1L = 0;
+
+    servoRequestedTicks = SERVO_LOCKED_US / 2U;
+    servoActiveTicks = servoRequestedTicks;
+    servoHigh = false;
+    servoCompareTicks = 1000U;
+    CCPR1H = (uint8_t)(servoCompareTicks >> 8);
+    CCPR1L = (uint8_t)servoCompareTicks;
+    CCP1CON = 0x02;
+    PIR1bits.CCP1IF = 0;
+    PIE1bits.CCP1IE = 1;
+    T1CONbits.TMR1ON = 1;
+    INTCONbits.PEIE = 1;
+    INTCONbits.GIE = 1;
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Explanation}
+    \begin{itemize}
+      \item Uses RC2 as output for servo signal
+      \item Selects Timer1 Instruction clock and connects CCP1 comparison to Timer1
+      \item Whenever CCP1 and Timer1 values match, then it toggles RC2
+      \item Summary: Produces PWM using CCP1 compare/toggle
+    \end{itemize}
+  }
+\end{minipage}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 17 — PWM for servo
+% SPEAKER: Jacob
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Implementation and Technical Work}: Servo Interference Prevention}{Jacob}
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+  \vspace{0pt}
+  \begin{lstlisting}
+void __interrupt() door_lock_isr(void)
+{
+    if (PIE1bits.CCP1IE && PIR1bits.CCP1IF)
+    {
+        PIR1bits.CCP1IF = 0;
+
+        if (!servoHigh)        // RC2 just went HIGH.
+        {
+            servoHigh = true;
+            servoActiveTicks = servoRequestedTicks;
+            servoCompareTicks = (uint16_t)(servoCompareTicks + servoActiveTicks);
+        }
+        else                   // RC2 just went LOW.
+        {
+            servoHigh = false;
+            servoCompareTicks = (uint16_t)(servoCompareTicks +
+                (SERVO_FRAME_US / 2U - servoActiveTicks));
+        }
+
+        CCPR1H = (uint8_t)(servoCompareTicks >> 8);
+        CCPR1L = (uint8_t)servoCompareTicks;
+    }
+}
+
+_____________________________________________________________________________________
+
+servo_set_pulse(SERVO_UNLOCKED_US);
+
+while (keypad_get_key() != '*')
+{
+    // Other keys are ignored while unlocked.
+}
+
+servo_set_pulse(SERVO_LOCKED_US);
+  \end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \vspace{0pt}
+  {\Large
+    \textbf{Code Explanation}
+    \begin{itemize}
+      \item After each edge, door lock isr schedules the next one, so the 20 ms frames continue while the main program scans for keypad, LCD, or during the lockout state
+      \item While the door is unlocked, the keypad loop waits for * and the interrupt keeps sending the unlocked pulse
+    \end{itemize}
+  }
+\end{minipage}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 18 — PWM for servo
+% SPEAKER: Jacob
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\slideheader{\textbf{Implementation and Technical Work}: Servo/PWM system}{Jacob}
+
+\begingroup
+\centering
+\Large
+\renewcommand{\arraystretch}{1.75}
+\setlength{\fboxsep}{2pt}
+\newcommand{\motorTableRule}[1]{\noalign{{\color{black!#1}\hrule height 0.4pt\relax}}}
+\newcommand{\motorTableCode}[1]{\colorbox{black!8}{\texttt{#1}}}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.43\linewidth}
+                @{\hspace{0.02\linewidth}}
+                >{\raggedright\arraybackslash}p{0.53\linewidth}@{}}
+  \textbf{System state or event} & \textbf{Motor behavior} \\
+  \motorTableRule{25}
+  Startup/reset & Starts sending the locked-position pulses \\
+  \motorTableRule{12}
+  Waiting for a PIN & Continues holding locked \\
+  \motorTableRule{12}
+  Incorrect PIN & Remains locked \\
+  \motorTableRule{12}
+  Three incorrect PINs & Explicitly commands locked throughout lockout \\
+  \motorTableRule{12}
+  Correct PIN for unlocking & Requests unlocked and waits for \motorTableCode{*} \\
+  \motorTableRule{12}
+  \motorTableCode{*} while unlocked & Requests locked, then returns to PIN entry \\
+  \motorTableRule{12}
+  Creating/changing the PIN & Remains locked; does not call \motorTableCode{door\_unlock()} \\
+\end{tabular}\par
+\endgroup
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SLIDE 19 — Merging Everything Together
 % SPEAKER: Sophia
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{Implementation and Technical Work}: Merging Everything Together}{Sophia}
@@ -718,7 +903,7 @@ void main(void)
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 10 — Challenge & Debugging
+% SLIDE 20 — Challenge & Debugging
 % SPEAKER: Jocelyn
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{Challenges and Debugging}: Keypad Configuration}{Sophia}
@@ -776,7 +961,7 @@ void main(void)
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 23 — Final Status and Evaluation
+% SLIDE 21 — Final Status and Evaluation
 % SPEAKER: <<  >>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{Final Status and Evaluation}{}
@@ -788,7 +973,7 @@ void main(void)
 \textbf{Final Status}
 \begin{itemize}
   \item Implemented password verification and a 30 second lockout after three failed attempts
-  \item <<Finding 2>>
+  \item Utilized PWM for servo motor as intended for the physical lock feature
   \item <<Finding 3>>
 \end{itemize}
 
@@ -797,7 +982,7 @@ void main(void)
 \textbf{Evaluation}
 \begin{itemize}
   \item Improved system security by preventing continuous incorrect PIN attempts.
-  \item <<Conclusion 2>>
+  \item Servo moves as intended for a functioning physical lock
   \item <<Conclusion 3>>
 \end{itemize}
 \end{multicols}
@@ -806,7 +991,7 @@ void main(void)
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 24 — Conclusion
+% SLIDE 22 — Conclusion
 % SPEAKER: <<SPEAKER_7>>
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{Conclusion}}{}
