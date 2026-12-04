@@ -1,0 +1,186 @@
+% IEEE Conference Template v1.1 (2026/11/02)
+% Requires ieeeconf.cls v1.1.
+
+% Document class:
+%   Default: \documentclass{ieeeconf}  % 10pt, cameraready
+%
+% Modes:
+%   singleanonymous  review mode (authors visible, line numbers)
+%   doubleanonymous  review mode (authors hidden, line numbers)
+%   cameraready      camera-ready mode (authors visible) (default)
+%
+% Font size:
+%   Use 10pt (default). Use 9pt only if allowed by the conference.
+%
+% Hyperlinks:
+%   Hyperlinks are enabled by default. Use nohyperlinks to disable them if they cause compatibility or submission issues.
+%
+% Example:
+%   \documentclass[doubleanonymous]{ieeeconf}
+%   \documentclass[9pt,singleanonymous]{ieeeconf}
+
+\documentclass[10pt]{ieeeconf}
+
+% Add packages here (several common packages are already included in the .sty file).
+% --------------------
+\usepackage{bm} % for bold math symbols (incl. Greek letters) with \bm{}
+\usepackage{siunitx}
+\robustify\bfseries
+\usepackage{booktabs}
+\usepackage[capitalize,nameinlink]{cleveref}
+\crefname{equation}{}{}
+\Crefname{equation}{Equation}{Equations}
+
+% Add definitions here.
+% --------------------
+\newcommand{\RR}{\mathbb{R}}
+
+% Title
+\title{Author Guidelines for IEEE Conference Proceedings Manuscripts}
+
+% Authors:
+% Use \addauthor{Name}{affiliation ids}; affiliation ids must match those used in \addaffiliation.
+% Use \authorbreak to start a new line
+\addauthor{Author A}{1}
+\addauthor{Author B}{1,2}
+% \authorbreak
+\addauthor{Author C\thanks{An unnumbered footnote example.}}{3}
+\addauthor{Author D}{1}
+
+% Affiliations:
+% Use \addaffiliation{id}{text} (displayed marker will be affiliation id)
+% (Advanced) \addaffiliation{id}{marker}{text} can override the displayed marker (e.g., $\dagger$, etc).
+% Use an empty marker as \addaffiliation{id}{}{text} to suppress the marker entirely.
+\addaffiliation{1}{Affiliation 1, Address of Affiliation 1}
+\addaffiliation{2}{Affiliation 2, Address of Affiliation 2}
+% Use \affiliationbreak to start a new line if needed
+\affiliationbreak
+\addaffiliation{3}{Affiliation 3, Address of Affiliation 3}
+
+
+\begin{document}
+
+\maketitle
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% INTRODUCTION 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+\label{sec:intro}
+Describe the project objective, motivation, and intended application.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PRELIMINARY DESIGN
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Preliminary Design}
+\label{sec:preliminary_design}
+
+Explain the original design plan, including the intended system behavior, selected hardware components, and the microcontroller concepts to be used.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SYSTEM DIAGRAM
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{System Diagram}
+\label{sec:system_diagram}
+A system block diagram is required. This must clearly show the major hardware and software components of the project and how they interact.
+
+
+
+\subsection{Section 1}
+\label{sec:section1}
+
+\subsection{Section 2}
+\label{sec:section2}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% IMPLEMENTATION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Implementation}
+\label{sec:implementation}
+Describe the hardware and software implementation in detail. This should include circuit design, firmware structure, peripheral configuration, and key design decisions.
+
+\subsection{Section 1}
+\label{sec:section1}
+
+\subsection{Section 2}
+\label{sec:section2}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% TESTING AND RESULTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Testing and Results}
+\label{sec:template}
+Explain how the system was tested and evaluated. Include evidence such as measurements, screenshots, waveforms, serial output, debugging observations, or other technical results that demonstrate the system’s behavior.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CHALLENGES AND DEBUGGING
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Challenges and Debugging}
+\label{sec:challenges_and_debugging}
+Discuss the major technical problems encountered during development and how they were resolved.
+
+\subsection{Section 1}
+\label{sec:section1}
+
+\subsection{Section2}
+\label{sec:section2}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CONCLUSION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Conclusion}
+\label{sec:conclusion}
+Summarize the final outcome of the project, including what worked, what limitations remain, and what your group learned from the process.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% REFERENCES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{References}
+\label{sec:ref}
+All outside sources must be cited in proper IEEE format.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% ACKNOWLEDGMENTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Acknowledgments section
+\begin{acknowledgments}
+Try to avoid the stilted expression, ``One of us (R.\ B.\ G.) thanks ...'' Instead, try ``R.\ B.\ G.\ thanks ...''  Put sponsor acknowledgments in the unnumbered footnote on the first page. Please include acknowledgments only in the camera-ready version, and NOT in the version of the paper submitted for review (the class will take care of this in \LaTeX).
+\end{acknowledgments}
+
+% -------------------------------------------------------------------------
+% Either list references using the bibliography style file IEEEtran.bst:
+
+% \clearpage
+% The \IEEEtriggeratref{XX} command can be used to move to the next column before the XX-th reference
+% to balance the two columns of the reference section
+% \IEEEtriggeratref{XX}
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+
+% or list them by yourself:
+% \begin{thebibliography}{1}
+
+% \bibitem{IEEEXploreReqs}
+% {IEEE {X}plore {R}equirements}, \url{https://conferences.ieeeauthorcenter.ieee.org/write-your-paper/meet-ieee-xplore-requirements/}.
+
+% \bibitem{eWilliams1999}
+% E.~Williams, \emph{Fourier Acoustics: Sound Radiation and Nearfield Acoustic Holography}.\hskip 1em plus 0.5em minus 0.4em\relax London, UK: Academic Press, 1999.
+
+% \bibitem{cJones2026}
+% C.~Jones, A.~Smith, and E.~Roberts, ``A sample paper in conference proceedings,'' in \emph{Proc. ICASSP}, May 2026.
+
+% \bibitem{aSmith2026}
+% A.~Smith, C.~Jones, and E.~Roberts, ``A sample paper in journals,'' \emph{IEEE Trans. Signal Process.}, vol.~74, pp.~1--4, Jan.\ 2026.
+
+% \end{thebibliography}
+
+% Use \section{} to create lettered appendix sections (A, B, etc.).
+% If no separate sections are needed, place the appendix text
+% directly after \appendix.
+\appendix
+
+\end{document}
