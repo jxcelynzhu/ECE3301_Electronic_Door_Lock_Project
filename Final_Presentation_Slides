@@ -391,22 +391,70 @@
 % SLIDE 9 — Verify Password (PIN Check)
 % SPEAKER: Santiago
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\slideheader{\textbf{ Implementation and Technical Work}: Verify Password}{Santiago}
+\slideheader{\textbf{Implementation and Technical Work}: Verify Password}{Santiago}
 
 \leftskip 0.5in \rightskip 0.7in
 \vspace{0.15in}
 
 \begin{multicols}{2}
-\includegraphics[height=6in,width = 4.5in]{checkpassword.png}
+
+\begin{lstlisting}[
+    basicstyle=\ttfamily\fontsize{8}{9}\selectfont,
+    numberstyle=\fontsize{8}{9}\selectfont,
+    aboveskip=0pt,
+    belowskip=0pt
+]
+// CHECK PASSWORD
+void checkPassword(bool changeRequested)
+{
+    // Compare entered password with saved password
+    if (strcmp(enteredPassword, savedPassword) == 0)
+    {
+        // Correct password
+        counter = 0;
+        LCD_clear();
+        
+        // Authenticate owner without unlocking
+        if (changeRequested)
+        {
+            createPassword();
+        }
+        else
+        {
+            door_unlock();
+        }
+    }
+    else
+    {
+        // Incorrect password
+        counter++;
+        LCD_clear();
+        LCD_cursor_set(1, 1);
+        LCD_write_string("Incorrect PIN");
+        LCD_cursor_set(2, 1);
+        LCD_write_string("Try Again");
+        __delay_ms(1500);
+        LCD_clear();
+        
+        // Check maximum attempts
+        if (counter >= MAX_ATTEMPTS)
+        {
+            counter = 0;
+            system_lockout();
+        }
+    }
+}
+\end{lstlisting}
 
 \columnbreak
 
 \textbf{Code Overview}
 \begin{itemize}
-  \item Compares stored and entered PIN  
-  \item Displays "Incorrect PIN Try Again" 3 times
+  \item Compares stored and entered PIN
+  \item Displays ``Incorrect PIN'' and ``Try Again''
   \item Unlocks the door or allows the user to change PIN
-  \item Reset the counter if correct
+  \item Resets the counter if correct
+  \item Activates lockout after 3 failed attempts
 \end{itemize}
 \end{multicols}
 
@@ -414,33 +462,67 @@
 
 \newpage
 
+
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SLIDE 10 — Verify Password (Lockout)
+% SLIDE 10 — System Lockout
 % SPEAKER: Santiago
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\slideheader{\textbf{Implementation and Technical Work}: Verify Password}{Santiago}
+\slideheader{\textbf{Implementation and Technical Work}: System Lockout}{Santiago}
 
 \leftskip 0.5in \rightskip 0.7in
 \vspace{0.15in}
 
 \begin{multicols}{2}
-\includegraphics[height=3in,width = 4.5in]{lockoutcode.png}
+
+\begin{lstlisting}[
+    basicstyle=\ttfamily\fontsize{12}{15}\selectfont,
+    numberstyle=\fontsize{9}{11}\selectfont,
+    aboveskip=0pt,
+    belowskip=0pt
+]
+// SYSTEM LOCKOUT
+void system_lockout(void)
+{
+    // Keep servo locked throughout lockout
+    servo_set_pulse(SERVO_LOCKED_US);
+    LCD_clear();
+    LCD_cursor_set(1, 1);
+    LCD_write_string("System Locked");
+    LCD_cursor_set(2, 1);
+    LCD_write_string("Wait 30 Seconds");
+
+    // Lockout for 30 seconds
+    for (uint8_t i = 0; i < 30; i++)
+    {
+        __delay_ms(1000);
+    }
+
+    LCD_clear();
+    LCD_cursor_set(1, 1);
+    LCD_write_string("Lockout Ended");
+    __delay_ms(1000);
+    LCD_clear();
+}
+\end{lstlisting}
 
 \columnbreak
 
 \textbf{Code Overview}
 \begin{itemize}
-  \item Stops motor from activating 
-  \item Prevent any further attempts in the system
-  \item Displays "System Locked" and "Wait 30 seconds" on the LCD
+  \item Keeps the servo in the locked position
+  \item Prevents further PIN attempts for 30 seconds
+  \item Displays ``System Locked'' and ``Wait 30 Seconds'' on the LCD
 \end{itemize}
 
-\vspace{0.5in}
+\vspace{0.3in}
+
 \textbf{Challenges and Debugging}
 \begin{itemize}
-  \item Didnt match frequencies
-  \item Made wait time extremely long
+  \item Clock frequencies did not match
+  \item Caused the lockout wait time to be extremely long
 \end{itemize}
+
 \end{multicols}
 
 \leftskip 0in \rightskip 0in
