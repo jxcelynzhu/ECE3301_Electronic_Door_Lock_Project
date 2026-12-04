@@ -974,7 +974,6 @@ void main(void)
 \begin{itemize}
   \item Implemented password verification and a 30 second lockout after three failed attempts
   \item Utilized PWM for servo motor as intended for the physical lock feature
-  \item <<Finding 3>>
 \end{itemize}
 
 \columnbreak
@@ -983,7 +982,6 @@ void main(void)
 \begin{itemize}
   \item Improved system security by preventing continuous incorrect PIN attempts.
   \item Servo moves as intended for a functioning physical lock
-  \item <<Conclusion 3>>
 \end{itemize}
 \end{multicols}
 
@@ -1002,7 +1000,7 @@ void main(void)
 
 \textbf{Conclusion}
 \begin{itemize}
-  \item Final outcome: 
+  \item Final outcome: Built an electronic door lock system with password verification and lockout functionality, as well as a physical lock feature using a servo motor
   \item Learned how to better define the system behavior using a FSM
   \item Developed ability to debug and test software implementation by building test circuits 
 \end{itemize}
