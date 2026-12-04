@@ -904,7 +904,7 @@ void main(void)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SLIDE 20 — Challenge & Debugging
-% SPEAKER: Jocelyn
+% SPEAKER: Sophia
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \slideheader{\textbf{Challenges and Debugging}: Keypad Configuration}{Sophia}
 
@@ -954,6 +954,10 @@ void main(void)
       \item Sets all row outputs to LOW to detect held keys
       \item Requires all keys to be released for 30 ms to prevent repeated inputs
       \item Restores row outputs to HIGH and returns the pressed key value
+
+      \item When initially testing, keyboard would register key input multiple times (Ex: press 4 on the keypad, displays 444 on the LCD as input)
+      \item Caused inaccurate reflection of what the user input
+      \item Work around: add a delay to prevent this issue 
     \end{itemize}
   }
 \end{minipage}
@@ -1003,6 +1007,7 @@ void main(void)
   \item Final outcome: Built an electronic door lock system with password verification and lockout functionality, as well as a physical lock feature using a servo motor
   \item Learned how to better define the system behavior using a FSM
   \item Developed ability to debug and test software implementation by building test circuits 
+  \item Developed a better understanding of utilizing both hardware and software components to produce a working product 
 \end{itemize}
 
 \leftskip 0in \rightskip 0in
