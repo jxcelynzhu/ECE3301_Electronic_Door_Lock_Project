@@ -1,0 +1,357 @@
+
+\documentclass[conference]{IEEEtran}
+
+% =========================================================
+% PACKAGES
+% =========================================================
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+
+\crefname{equation}{}{}
+\Crefname{equation}{Equation}{Equations}
+\crefname{lstlisting}{Listing}{Listings}
+\Crefname{lstlisting}{Listing}{Listings}
+
+% =========================================================
+% CODE LISTING FORMAT
+% =========================================================
+\lstset{
+    language=C,
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=5pt,
+    frame=single,
+    breaklines=true,
+    breakatwhitespace=true,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false
+}
+
+% =========================================================
+% TITLE AND AUTHORS
+% =========================================================
+\title{Electronic Door Lock}
+
+\author{
+    \IEEEauthorblockN{
+        David Lim, Jacob Hemsley-Alfaro, Jocelyn Zhu,
+        Sophia Magana, and Santiago Deras
+    }
+    \IEEEauthorblockA{
+        Department of Electrical and Computer Engineering\\
+        California State Polytechnic University, Pomona\\
+        ECE 3301: Introduction to Microcontrollers
+    }
+}
+
+% =========================================================
+% DOCUMENT
+% =========================================================
+\begin{document}
+
+\maketitle
+
+% =========================================================
+% ABSTRACT
+% =========================================================
+\begin{abstract}
+
+\end{abstract}
+
+% =========================================================
+% SECTION IV: IMPLEMENTATION
+% =========================================================
+\section{Implementation}
+\label{sec:implementation}
+
+\subsection{Software Integration Overview}
+
+The main focus of this portion of the electronic door lock project
+was integrating the individual software components developed into one organized program. Each component was initially developed separately, with different functions responsible for
+tasks such as keypad input, LCD communication, password creation,
+and EEPROM storage. The challenge was bringing these individual
+sections together so that they could operate as one complete
+system.
+
+The program was developed using Embedded C in MPLAB X IDE with
+the XC8 compiler for the PIC18F46K22 microcontroller. During
+integration, the individual functions were organized into a
+single program structure. This required reviewing the existing
+code, identifying the purpose of each function, and making sure
+that the functions could be called in the correct order.
+
+Rather than having multiple main functions for the individual
+portions of the project, the separate sections were incorporated
+into one main function. This allowed the microcontroller to
+control the overall operation of the electronic door lock from
+one central location.
+
+\subsection{Combining the Individual Code Sections}
+
+One of the most important steps during implementation was
+organizing the functions responsible for each part of the system.
+Each function had a specific responsibility, but the functions
+also depended on one another to complete the password-entry
+process.
+
+The main functions incorporated into the combined program
+included:
+
+\begin{itemize}
+    \item \textbf{\texttt{hardware\_init()}:}
+    Initializes the microcontroller hardware and prepares the
+    connected peripherals for operation.
+
+    \item \textbf{\texttt{loadPassword()}:}
+    Retrieves the previously saved password from the
+    microcontroller's EEPROM.
+
+    \item \textbf{\texttt{createPassword()}:}
+    Allows the user to establish a password when one has not
+    already been saved.
+
+    \item \textbf{\texttt{enterPassword()}:}
+    Handles the password-entry process and allows the system
+    to check the user's input.
+\end{itemize}
+
+The functions were kept separate to maintain an organized
+program structure. This made the code easier to follow, debug,
+and modify without placing all of the system's operations
+inside the main function.
+
+\subsection{Main Function Integration}
+
+After organizing the individual functions, they were
+incorporated into one main function. The main function acts
+as the central control structure of the program and determines
+the order in which the different components operate.
+
+First, \texttt{hardware\_init()} is called to initialize the
+hardware. Next, \texttt{loadPassword()} retrieves the previously
+stored password from EEPROM. The program then checks the
+\texttt{passwordCreated} variable to determine whether a
+password already exists. If no password has been created,
+the program calls \texttt{createPassword()}.
+
+Once the password initialization process is complete, the
+program enters an infinite loop. Within this loop,
+\texttt{enterPassword()} is continuously called to allow
+the user to enter a password.
+
+The combined main function is shown in
+Listing~\ref{lst:main_function}.
+
+\begin{lstlisting}[
+    caption={Combined main function for the electronic door lock.},
+    label={lst:main_function}
+]
+void main(void)
+{
+    // Initialize hardware
+    hardware_init();
+
+    // Retrieve saved password from EEPROM
+    loadPassword();
+
+    // If no password exists, create one
+    if (!passwordCreated)
+    {
+        createPassword();
+    }
+
+    // Main door lock operation
+    while (1)
+    {
+        // Ask user to enter password
+        enterPassword();
+    }
+}
+\end{lstlisting}
+
+\subsection{Program Flow and Function Coordination}
+
+The order of the function calls was an important design
+decision because certain operations needed to occur before
+others. For example, the hardware had to be initialized
+before the program could use the connected peripherals.
+Similarly, the saved password needed to be retrieved before
+the system could verify a password entered by the user.
+
+The overall program flow can be summarized as follows:
+
+\begin{enumerate}
+    \item Initialize the hardware and connected peripherals.
+    \item Retrieve the previously saved password from EEPROM.
+    \item Check whether a password has already been created.
+    \item If no password exists, prompt the user to create one.
+    \item Continuously accept password entries through the keypad.
+    \item Use the password verification process to determine
+    whether the entered password is correct.
+\end{enumerate}
+
+Organizing the program in this sequence allowed the individual
+functions to work together while keeping their responsibilities
+separate.
+
+% =========================================================
+% SECTION V: TESTING AND RESULTS
+% =========================================================
+\section{Testing and Results}
+\label{sec:testing_results}
+
+Testing the combined program was important to ensure that
+the individual software components could operate together
+without disrupting the overall program flow. Instead of
+evaluating each function only as a separate portion of code,
+attention was given to how the functions interacted after
+being integrated into the main program.
+
+The main function was reviewed to ensure that hardware
+initialization occurred first, followed by password retrieval
+and password creation when necessary. The continuous loop
+was also included to ensure that the password-entry function
+remained active during normal operation.
+
+The following areas were considered during the integration
+and debugging process:
+
+\begin{itemize}
+    \item \textbf{Hardware Initialization:}
+    Checked that the initialization function was called
+    before the program attempted to use the connected
+    peripherals.
+
+    \item \textbf{EEPROM Integration:}
+    Checked that the password-loading function was included
+    in the startup sequence and that the program used the
+    password-created condition to determine whether a new
+    password was needed.
+
+    \item \textbf{Function Coordination:}
+    Reviewed the order of the function calls to ensure that
+    password creation and password entry occurred at the
+    appropriate stages.
+
+    \item \textbf{Main Loop:}
+    Included an infinite loop to continuously call the
+    password-entry function after the startup process
+    was complete.
+
+    \item \textbf{Code Integration:}
+    Reviewed the combined source code to identify conflicting
+    function definitions, missing dependencies, and issues
+    caused by combining separate program sections.
+\end{itemize}
+
+The combined main function provided a central structure
+for coordinating the different parts of the project. The
+final evaluation should also include the group's actual
+hardware observations, such as LCD messages, keypad
+responses, and whether the saved password could be
+retrieved after restarting the system.
+
+% =========================================================
+% SECTION VI: CHALLENGES AND DEBUGGING
+% =========================================================
+\section{Challenges and Debugging}
+\label{sec:challenges_debugging}
+
+One of the biggest challenges during the project was
+combining the individual portions of code into one program.
+Since different group members worked on separate components,
+the original code was not initially organized around one
+shared main function. Each section had its own purpose and
+structure, so integrating everything required reviewing
+how the functions depended on one another.
+
+Another challenge was organizing the program flow. The
+system needed to initialize the hardware before using the
+keypad and LCD, retrieve the saved password before attempting
+password verification, and create a new password only when
+one had not already been stored. To address this, the main
+function was organized so that each operation occurred in
+the correct sequence.
+
+Integrating the different functions also required making
+sure that their names, declarations, and dependencies were
+consistent throughout the program. The source and header
+files had to be included properly so that the main program
+could access the functions developed in the separate
+sections. This was especially important when combining
+the LCD and other peripheral-related code.
+
+Another difficulty was maintaining the original functionality
+of each individual component while bringing everything into
+one program. Changes made during integration needed to
+preserve the purpose of the original functions rather than
+replacing their operations with one large section of code.
+
+To address these challenges, the program was organized
+around one main function, while the individual tasks
+remained separated into their own functions. This made it
+easier to identify where an issue occurred and determine
+which part of the program needed to be adjusted.
+
+Overall, the integration process demonstrated that combining
+code involves more than simply placing separate programs
+into one file. The functions must also be organized around
+shared variables, compatible declarations, and a consistent
+sequence of operations.
+
+% =========================================================
+% SECTION VII: CONCLUSION
+% =========================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+One of the most important accomplishments was establishing
+a single main function that coordinated hardware
+initialization, password retrieval, password creation,
+and continuous password entry. This required understanding
+how each individual function operated and determining
+the correct order in which they needed to be called.
+
+Although integrating the individual sections presented
+challenges, organizing the program around one main function
+helped create a clearer structure for the overall system.
+The project reinforced the importance of teamwork,
+communication, and testing when developing a
+microcontroller-based application.
+
+% =========================================================
+% REFERENCES
+% =========================================================
+\begin{thebibliography}{2}
+
+\bibitem{pic18f46k22_datasheet}
+Microchip Technology Inc., \emph{PIC18(L)F2X/4XK22
+28/40/44-Pin, Low-Power, High-Performance Microcontrollers
+with XLP Technology Data Sheet}. Chandler, AZ, USA:
+Microchip Technology Inc.
+
+\bibitem{adafruit_keypad}
+Adafruit Industries, ``3x4 Matrix Keypad,'' Product ID 3845.
+[Online]. Available:
+\url{https://www.adafruit.com/product/3845}.
+[Accessed: Dec. 8, 2026].
+
+\end{thebibliography}
+
+
+
+
+\end{document}
