@@ -69,6 +69,11 @@
 \label{sec:intro}
 Describe the project objective, motivation, and intended application.
 
+The objective of this project was to design and implement an electronic door lock system using the PIC18F46K22 microcontroller. 
+The system allows the user to create, verify, and change a four-digit passcode. To improve security, a temporary lockout feature was
+implemented to prevent further attempts after three incorrect passcodes. The motivation behind this project was to create a simple
+security system that could be used as an alternative to a traditional door lock.
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % PRELIMINARY DESIGN
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -77,6 +82,10 @@ Describe the project objective, motivation, and intended application.
 
 Explain the original design plan, including the intended system behavior, selected hardware components, and the microcontroller concepts to be used.
 
+\subsection{Finite State Machine}
+A Finite State Machine was designed to define the system behavior. The FSM consisted of seven states: Locked, Unlocked, Enter
+Passcode, Check Passcode, Set Password, Error, and Lockout. Depending on user input, the system can either unlock the door, allow the
+user to change their passcode, or temporarily locked the system preventing any further attempts.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SYSTEM DIAGRAM
@@ -87,8 +96,34 @@ A system block diagram is required. This must clearly show the major hardware an
 
 
 
-\subsection{Section 1}
+\subsection{Finite State Machine Diagram}
 \label{sec:section1}
+
+The FSM diagram represents the different states of the 
+electronic door lock and the conditions required to 
+transition between them. Depending on the user's input, 
+the system can unlock the door, allow the user to change 
+their passcode, or temporarily prevent further attempts. 
+The diagram was later modified to better represent the 
+behavior of the updated code. 
+
+As Shown in Figure 1, The FSM starts in a Locked state where the user will first press the asterisk key to go on to the next state,
+Set Password, to create their own pass code and return to the Locked state. From here on out, depending on whether the user presses
+the asterisk key again or their four digit code, there will be a different outcome to the system. If the four digit code comes first,
+it would go into Enter Passcode state and followed by the pound key, it will enter the Check Passcode state. After the system checks
+the pass code, if correct it will go to the Unlocked state where the door will unlock, and then will return to the Locked state after
+pressing the asterisk key. If it is incorrect it would go to the Error state and will loop back the Locked state where they will have
+3 attempts total before entering the Lockout state where the whole system will be locked for thirty seconds. Now, if the asterisk key
+is pressed at the beginning before entering the 4 digit code in the Locked state, it will send a request to change your own pass
+code, where the system will follow the same path up to Check Passcode state as before and go to the Set password state. Essentially,
+you are verifying your old pass code to create a new one.
+
+\begin{figure}[t]
+  \centering
+  \fbox{\includegraphics[width=\columnwidth]{newFSM.png}}
+  \caption{Electronic Door Lock Finite State Machine}
+  \label{fig:results}
+\end{figure}
 
 \subsection{Section 2}
 \label{sec:section2}
@@ -103,6 +138,26 @@ Describe the hardware and software implementation in detail. This should include
 \subsection{Section 1}
 \label{sec:section1}
 
+\subsection{Password Verification}
+
+The password verification function was implemented using 
+\texttt{strcmp()} to compare the entered pass code with 
+the stored pass code. If the pass code is correct, the 
+counter resets to zero, and the system either unlocks 
+the door or allows the user to change their pass code. 
+If the pass code is incorrect, the counter increases by 
+one and an error message is displayed on the LCD.
+
+\subsection{System Lockout}
+
+After three failed attempts, the system calls the 
+\texttt{system\_lockout()} function. The function keeps 
+the servo motor in its locked position and uses a for 
+loop to create a 30-second delay. During this period, 
+the system prevents any further attempts. Once the 
+lockout period ends, the user can attempt to enter 
+their pass code again.
+
 \subsection{Section 2}
 \label{sec:section2}
 
@@ -113,6 +168,25 @@ Describe the hardware and software implementation in detail. This should include
 \label{sec:template}
 Explain how the system was tested and evaluated. Include evidence such as measurements, screenshots, waveforms, serial output, debugging observations, or other technical results that demonstrate the system’s behavior.
 
+\subsection{Password Verification}
+
+The password verification function was reviewed to 
+determine how the system responded to correct and 
+incorrect passcodes. It compares each digit individually from the
+stored code and the entered code. The expected behavior was for 
+the system to unlock when the correct passcode was 
+entered and increase the counter when an incorrect 
+passcode was entered. Depending on the output, a message will
+be displayed on an LCD.
+
+\subsection{System Lockout}
+
+The system lockout was evaluated based on its response 
+after three incorrect passcode attempts. The intended 
+result was for the system to remain locked for 30 
+seconds before allowing the user to attempt to enter 
+their passcode again. While in this state, a message will
+be displayed on an LCD.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % CHALLENGES AND DEBUGGING
@@ -124,6 +198,13 @@ Discuss the major technical problems encountered during development and how they
 \subsection{Section 1}
 \label{sec:section1}
 
+\subsection{Clock Frequency Mismatch}
+
+One issue encountered during testing was a mismatch 
+in the clock frequency, which caused the lockout 
+period to last longer than intended. This issue was 
+identified and quickly resolved by correcting the clock configuration.
+
 \subsection{Section2}
 \label{sec:section2}
 
@@ -134,6 +215,20 @@ Discuss the major technical problems encountered during development and how they
 \label{sec:conclusion}
 Summarize the final outcome of the project, including what worked, what limitations remain, and what your group learned from the process.
 
+\subsection{Final Outcome}
+
+The password verification and system lockout functions 
+were implemented to provide basic security for the 
+electronic door lock. However, the system is limited 
+to a four-digit passcode and a fixed lockout duration.
+
+\subsection{Lessons Learned}
+
+Throughout this project, We learned how to better define 
+system behavior using an FSM. We also learned how to 
+implement state transitions through function calls 
+and conditional statements, while accounting for 
+different user inputs.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % REFERENCES
