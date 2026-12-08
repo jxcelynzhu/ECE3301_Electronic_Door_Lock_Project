@@ -1,0 +1,22 @@
+# LaTeX core auxiliary & build files
+*.aux
+*.fls
+*.fdb_latexmk
+*.log
+*.out
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*.lof
+*.lot
+
+# Bibliography auxiliary files (BibTeX / BibLaTeX)
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+
+# VS Code & OS-specific files
+.vscode/
+.DS_Store
+Thumbs.db
