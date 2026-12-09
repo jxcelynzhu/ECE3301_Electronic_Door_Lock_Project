@@ -396,6 +396,121 @@ Organizing the program in this sequence allowed the individual
 functions to work together while keeping their responsibilities
 separate.
 
+\subsection{PWM signal specifications}
+\label{sec:impl_PWM}
+
+The servo requires PWM to control and below shows the settings for the PWM signal frame
+
+\begin{lstlisting}[caption={Setting PWM signal specifications},label={lst:pwm_specs}]
+#define SERVO_FRAME_US       20000U
+#define SERVO_LOCKED_US       1500U
+#define SERVO_UNLOCKED_US      500U
+
+static volatile uint16_t servoRequestedTicks = SERVO_LOCKED_US / 2U;
+static uint16_t servoActiveTicks = SERVO_LOCKED_US / 2U;
+static uint16_t servoCompareTicks = 1000U;
+static bool servoHigh = false;
+\end{lstlisting}
+
+Key implementation details in \cref{lst:pwm_specs} include:
+\begin{itemize}
+  \item \textbf{Signal frame shaping:} The frame of the signal for PWM control is noted by the servo specifications.
+  \item \textbf{Duty cycle design:} When system is in locked state, the HIGH is 1.5ms to keep servo horn in horizontal position. When system is in unlocked state, the HIGH is 0.5ms to keep servo in vertical position
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]{SERVO_SIGNAL_SPECS.png}}
+  \caption{PWM datasheet specs}
+  \label{fig:results}
+\end{figure}
+
+\subsection{Servo initialization}
+\label{sec:impl_PWM}
+
+\begin{lstlisting}[caption={Servo Initialization},label={lst:servo_int}]
+void servo_init(void)
+{
+    CCP1CON = 0x00;
+    LATCbits.LATC2 = 0;
+    TRISCbits.TRISC2 = 0;
+
+    T1CON = 0x32;
+    T1GCON = 0x00;
+    PIE1bits.TMR1IE = 0;
+    CCPTMRS0bits.C1TSEL = 0;
+    TMR1H = 0;
+    TMR1L = 0;
+
+    servoRequestedTicks = SERVO_LOCKED_US / 2U;
+    servoActiveTicks = servoRequestedTicks;
+    servoHigh = false;
+    servoCompareTicks = 1000U;
+    CCPR1H = (uint8_t)(servoCompareTicks >> 8);
+    CCPR1L = (uint8_t)servoCompareTicks;
+    CCP1CON = 0x02;
+    PIR1bits.CCP1IF = 0;
+    PIE1bits.CCP1IE = 1;
+    T1CONbits.TMR1ON = 1;
+    INTCONbits.PEIE = 1;
+    INTCONbits.GIE = 1;
+\end{lstlisting}
+
+Details in \cref{lst:servo_int} include:
+\begin{itemize}
+  \item \textbf Uses RC2 as output for servo signal
+  \item \textbf Selects Timer1 Instruction clock and connects CCP1 comparison to Timer1
+  \item \textbf Whenever CCP1 and Timer1 values match, then it toggles RC2
+  \item \textbf Produces PWM using CCP1 compare/toggle
+\end{itemize}
+
+\subsection{Servo interference prevention}
+\label{sec:impl_PWM}
+
+\begin{lstlisting}[caption={Servo interference prevention},label={lst:servo_inter_prev}]
+void __interrupt() door_lock_isr(void)
+{
+    if (PIE1bits.CCP1IE && PIR1bits.CCP1IF)
+    {
+        PIR1bits.CCP1IF = 0;
+
+        if (!servoHigh)        // RC2 just went HIGH.
+        {
+            servoHigh = true;
+            servoActiveTicks = servoRequestedTicks;
+            servoCompareTicks = (uint16_t)(servoCompareTicks + servoActiveTicks);
+        }
+        else                   // RC2 just went LOW.
+        {
+            servoHigh = false;
+            servoCompareTicks = (uint16_t)(servoCompareTicks +
+                (SERVO_FRAME_US / 2U - servoActiveTicks));
+        }
+
+        CCPR1H = (uint8_t)(servoCompareTicks >> 8);
+        CCPR1L = (uint8_t)servoCompareTicks;
+    }
+}
+___________________________________________________________________________________
+
+servo_set_pulse(SERVO_UNLOCKED_US);
+
+while (keypad_get_key() != '*')
+{
+    // Other keys are ignored while unlocked.
+}
+
+servo_set_pulse(SERVO_LOCKED_US);
+\end{lstlisting}
+
+Details in \cref{lst:servo_inter_prev} include:
+\begin{itemize}
+  \item \textbf After each edge, door lock isr schedules the next one, so the 20 ms frames continue while the main program scans for keypad, LCD, or during the lockout state
+  \item \textbf Selects Timer1 Instruction clock and connects CCP1 comparison to Timer1
+  \item \textbf Whenever CCP1 and Timer1 values match, then it toggles RC2
+  \item \textbf Produces PWM using CCP1 compare/toggle
+\end{itemize}
+
 \section{Testing and Results}
 \label{sec:testing_results}
 
