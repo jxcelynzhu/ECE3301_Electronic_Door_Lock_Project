@@ -1,100 +1,109 @@
-% IEEE Conference Template v1.1 (2026/11/02)
-% Requires ieeeconf.cls v1.1.
+\documentclass[conference]{IEEEtran}
 
-% Document class:
-%   Default: \documentclass{ieeeconf}  % 10pt, cameraready
-%
-% Modes:
-%   singleanonymous  review mode (authors visible, line numbers)
-%   doubleanonymous  review mode (authors hidden, line numbers)
-%   cameraready      camera-ready mode (authors visible) (default)
-%
-% Font size:
-%   Use 10pt (default). Use 9pt only if allowed by the conference.
-%
-% Hyperlinks:
-%   Hyperlinks are enabled by default. Use nohyperlinks to disable them if they cause compatibility or submission issues.
-%
-% Example:
-%   \documentclass[doubleanonymous]{ieeeconf}
-%   \documentclass[9pt,singleanonymous]{ieeeconf}
-
-\documentclass[10pt]{ieeeconf}
-
-% Add packages here (several common packages are already included in the .sty file).
-% --------------------
-\usepackage{bm} % for bold math symbols (incl. Greek letters) with \bm{}
-\usepackage{siunitx}
-\robustify\bfseries
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{etoolbox}
 \usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
 \usepackage[capitalize,nameinlink]{cleveref}
+
 \crefname{equation}{}{}
 \Crefname{equation}{Equation}{Equations}
+\crefname{lstlisting}{Listing}{Listings}
+\Crefname{lstlisting}{Listing}{Listings}
 
-% Add definitions here.
-% --------------------
-\newcommand{\RR}{\mathbb{R}}
+\lstset{
+  language=C,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{teal},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=5pt,
+  frame=single,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
+}
 
-% Title
-\title{Author Guidelines for IEEE Conference Proceedings Manuscripts}
+\title{Electronic Door Lock}
 
-% Authors:
-% Use \addauthor{Name}{affiliation ids}; affiliation ids must match those used in \addaffiliation.
-% Use \authorbreak to start a new line
-\addauthor{Author A}{1}
-\addauthor{Author B}{1,2}
-% \authorbreak
-\addauthor{Author C\thanks{An unnumbered footnote example.}}{3}
-\addauthor{Author D}{1}
+\author{
+  \IEEEauthorblockN{
+    David Lim, Jacob Hemsley-Alfaro, Jocelyn Zhu, Sophia Magana, and Santiago Deras
+  }
+  \IEEEauthorblockA{
+    Department of Electrical and Computer Engineering\\
+    California State Polytechnic University, Pomona\\
+    ECE 3301: Introduction to Microcontrollers
+  }
+}
 
-% Affiliations:
-% Use \addaffiliation{id}{text} (displayed marker will be affiliation id)
-% (Advanced) \addaffiliation{id}{marker}{text} can override the displayed marker (e.g., $\dagger$, etc).
-% Use an empty marker as \addaffiliation{id}{}{text} to suppress the marker entirely.
-\addaffiliation{1}{Affiliation 1, Address of Affiliation 1}
-\addaffiliation{2}{Affiliation 2, Address of Affiliation 2}
-% Use \affiliationbreak to start a new line if needed
-\affiliationbreak
-\addaffiliation{3}{Affiliation 3, Address of Affiliation 3}
-
-
+% Render a placeholder until the original PNG is uploaded.
+\newcommand{\reportimage}[2]{%
+  \IfFileExists{#2}{\includegraphics[width=#1,height=0.72\textheight,keepaspectratio]{#2}}%
+  {\fbox{\parbox[c][1.5in][c]{0.85\linewidth}{\centering Missing image: \texttt{\detokenize{#2}}}}}}
 \begin{document}
 
 \maketitle
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% INTRODUCTION 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% TODO: Insert group abstract when available.
+
 \section{Introduction}
 \label{sec:intro}
-Describe the project objective, motivation, and intended application.
 
 The objective of this project was to design and implement an electronic door lock system using the PIC18F46K22 microcontroller. 
 The system allows the user to create, verify, and change a four-digit passcode. To improve security, a temporary lockout feature was
 implemented to prevent further attempts after three incorrect passcodes. The motivation behind this project was to create a simple
 security system that could be used as an alternative to a traditional door lock.
+A practical door lock must retain the user's passcode even if power is lost or the microcontroller resets, and all electronics must be wired safely so current transients do not damage the microcontroller.
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% PRELIMINARY DESIGN
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Preliminary Design}
 \label{sec:preliminary_design}
 
-Explain the original design plan, including the intended system behavior, selected hardware components, and the microcontroller concepts to be used.
+\subsection{Non-Volatile Passcode Persistence}
+\label{sec:intended_behavior}
+
+To store data even when power is turned off, the design uses the PIC18F46K22's Data EEPROM, which is addressed via a 10-bit register pair (\texttt{EEADRH:EEADR})~\cite{pic18f46k22_datasheet}.
+
+Two design requirements shaped the EEPROM and password interface:
+\begin{enumerate}
+  \item \textbf{Uninitialized Memory Detection:} On a freshly programmed or erased microcontroller, EEPROM bytes default to \texttt{0xFF}. A dedicated validation marker byte (\texttt{0xA5}) at address \texttt{0x00} distinguishes a valid stored password from uninitialized memory on boot.
+  \item \textbf{Write-Wear Reduction:} Because EEPROM cells have finite write endurance, block writes compare each incoming byte against the existing EEPROM contents and skip writes when the byte has not changed.
+\end{enumerate}
+
+\subsection{Hardware Architecture and Schematic Plan}
+\label{sec:hardware_selection}
+
+The hardware plan centers on a 40-pin \texttt{PIC18F46K22-xP} operating at \qty{5}{\volt} and interfacing with three external peripherals:
+\begin{itemize}
+  \item \textbf{$3\times 4$ Matrix Keypad (\texttt{SW1}--\texttt{SW12}):} Four row lines driven by \texttt{PORTB} outputs and three column lines read by \texttt{PORTB} inputs with pull-up resistors.
+  \item \textbf{$16\times 2$ Character LCD (\texttt{LCD-016N002L}):} Operated in 4-bit parallel mode (\texttt{DB4}--\texttt{DB7}) to conserve I/O pins, with \texttt{PORTA} and \texttt{PORTD} providing data and control signals.
+  \item \textbf{Servo Motor (\texttt{M1}):} Controlled via a \qty{50}{\Hz} PWM signal from \texttt{RC2} (\texttt{CCP1}) and powered from a separate external battery (\texttt{BT1}) sharing a common ground with the microcontroller to isolate inductive motor loads from the \qty{5}{\volt} logic rail.
+\end{itemize}
 
 \subsection{Finite State Machine}
+
 A Finite State Machine was designed to define the system behavior. The FSM consisted of seven states: Locked, Unlocked, Enter
 Passcode, Check Passcode, Set Password, Error, and Lockout. Depending on user input, the system can either unlock the door, allow the
 user to change their passcode, or temporarily locked the system preventing any further attempts.
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SYSTEM DIAGRAM
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{System Diagram}
 \label{sec:system_diagram}
-A system block diagram is required. This must clearly show the major hardware and software components of the project and how they interact.
 
+\subsection{Circuit Schematic}
+\label{sec:Circuit Schematic}
 
+Refer to Appendix B Figure 2.
 
 \subsection{Finite State Machine Diagram}
 \label{sec:section1}
@@ -107,7 +116,7 @@ their passcode, or temporarily prevent further attempts.
 The diagram was later modified to better represent the 
 behavior of the updated code. 
 
-As Shown in Figure 1, The FSM starts in a Locked state where the user will first press the asterisk key to go on to the next state,
+As Shown in Appendix A Figure 1, The FSM starts in a Locked state where the user will first press the asterisk key to go on to the next state,
 Set Password, to create their own pass code and return to the Locked state. From here on out, depending on whether the user presses
 the asterisk key again or their four digit code, there will be a different outcome to the system. If the four digit code comes first,
 it would go into Enter Passcode state and followed by the pound key, it will enter the Check Passcode state. After the system checks
@@ -118,25 +127,118 @@ is pressed at the beginning before entering the 4 digit code in the Locked state
 code, where the system will follow the same path up to Check Passcode state as before and go to the Set password state. Essentially,
 you are verifying your old pass code to create a new one.
 
-\begin{figure}[t]
-  \centering
-  \fbox{\includegraphics[width=\columnwidth]{newFSM.png}}
-  \caption{Electronic Door Lock Finite State Machine}
-  \label{fig:results}
-\end{figure}
 
-\subsection{Section 2}
-\label{sec:section2}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% IMPLEMENTATION
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Implementation}
 \label{sec:implementation}
-Describe the hardware and software implementation in detail. This should include circuit design, firmware structure, peripheral configuration, and key design decisions.
 
-\subsection{Section 1}
-\label{sec:section1}
+% TODO: Circuit Schematic and Pinout subsection pending content.
+
+\subsection{EEPROM Read and Write}
+\label{sec:impl_eeprom}
+
+The EEPROM driver (\texttt{eeprom.c}) implements four functions targeting the PIC18's Data EEPROM. \Cref{lst:eeprom_rw} shows the single-byte read and write routines.
+
+\begin{lstlisting}[caption={Single-byte EEPROM write and read functions (\texttt{EEPROM\_Write} and \texttt{EEPROM\_Read}).},label={lst:eeprom_rw}]
+void EEPROM_Write(uint16_t address, uint8_t data)
+{
+    while (EECON1bits.WR);  // Wait for prior write
+
+    EEADRH = (uint8_t)((address >> 8) & 0x03);
+    EEADR  = (uint8_t)(address & 0xFF);
+    EEDATA = data;
+
+    EECON1bits.EEPGD = 0;   // Select Data EEPROM
+    EECON1bits.CFGS  = 0;
+    EECON1bits.WREN  = 1;   // Enable writes
+
+    uint8_t gie_state = INTCONbits.GIE;
+    INTCONbits.GIE = 0;     // Atomic unlock sequence
+
+    EECON2 = 0x55;
+    EECON2 = 0xAA;
+    EECON1bits.WR = 1;      // Start write cycle
+
+    INTCONbits.GIE = gie_state;
+    while (EECON1bits.WR);  // Wait for completion
+    EECON1bits.WREN = 0;    // Disable writes
+}
+
+uint8_t EEPROM_Read(uint16_t address)
+{
+    while (EECON1bits.WR);
+
+    EEADRH = (uint8_t)((address >> 8) & 0x03);
+    EEADR  = (uint8_t)(address & 0xFF);
+
+    EECON1bits.EEPGD = 0;
+    EECON1bits.CFGS  = 0;
+    EECON1bits.RD    = 1;   // Start read cycle
+
+    return EEDATA;
+}
+\end{lstlisting}
+
+Key implementation details in \cref{lst:eeprom_rw} include:
+\begin{itemize}
+  \item \textbf{10-Bit Addressing:} The 10-bit address is split into high and low registers \texttt{EEADRH} and \texttt{EEADR}.
+  \item \textbf{Memory Selection:} Clearing both \texttt{EEPGD} and \texttt{CFGS} directs access to Data EEPROM rather than Flash program memory or configuration bits.
+  \item \textbf{Interrupt-Safe Unlock Sequence:} Global interrupts (\texttt{GIE}) are saved and temporarily disabled before executing the mandatory \texttt{0x55}/\texttt{0xAA} unlock writes to \texttt{EECON2} and setting \texttt{EECON1bits.WR = 1}, preventing an interrupt from breaking the sequence and/or corrupting data.
+\end{itemize}
+
+To store and retrieve multi-byte arrays such as the 4-character password, \texttt{EEPROM\_WriteBlock()} and \texttt{EEPROM\_ReadBlock()} iterate over consecutive addresses (\cref{lst:eeprom_block}). Before writing each byte, \texttt{EEPROM\_WriteBlock()} reads the existing value at \texttt{address + i} and skips the write if the byte already matches, minimizing EEPROM wear.
+
+\begin{lstlisting}[caption={Wear-reducing block write and block read functions.},label={lst:eeprom_block}]
+void EEPROM_WriteBlock(uint16_t address,
+                       const void *data, size_t len)
+{
+    const uint8_t *bytes = (const uint8_t *)data;
+    for (size_t i = 0; i < len; i++) {
+        if (EEPROM_Read(address + i) != bytes[i]) {
+            EEPROM_Write(address + i, bytes[i]);
+        }
+    }
+}
+
+void EEPROM_ReadBlock(uint16_t address,
+                      void *data, size_t len)
+{
+    uint8_t *bytes = (uint8_t *)data;
+    for (size_t i = 0; i < len; i++) {
+        bytes[i] = EEPROM_Read(address + i);
+    }
+}
+\end{lstlisting}
+
+\subsection{Password Save and Load}
+\label{sec:impl_password}
+
+\texttt{savePassword()} and \texttt{loadPassword()} allow for persistent password storage using EEPROM  %\cref{tab:eeprom_map}.
+
+\texttt{savePassword()} writes the 4-byte/digit PIN starting at \texttt{0x01} first and writes \texttt{PASSWORD\_MARKER} (\texttt{0xA5}) to \texttt{0x00} last. . On startup, \texttt{loadPassword()} reads \texttt{0x00}; if it matches \texttt{0xA5}, it loads the 4 bytes into \texttt{savedPassword}, appends the null terminator \texttt{'\textbackslash0'}, and sets \texttt{passwordCreated = true}. Otherwise, \texttt{passwordCreated} remains \texttt{false}, and \texttt{main()} prompts the user to create a new password.
+
+\begin{lstlisting}[caption={Persistent \texttt{savePassword()} and \texttt{loadPassword()} routines.},label={lst:save_load_pin}]
+void savePassword(void)
+{
+    EEPROM_WriteBlock(PASSWORD_ADDRESS,
+                      savedPassword, PASSWORD_LENGTH);
+    EEPROM_Write(MARKER_ADDRESS, PASSWORD_MARKER);
+}
+
+void loadPassword(void)
+{
+    uint8_t marker = EEPROM_Read(MARKER_ADDRESS);
+
+    if (marker == PASSWORD_MARKER) {
+        EEPROM_ReadBlock(PASSWORD_ADDRESS,
+                         savedPassword, PASSWORD_LENGTH);
+        savedPassword[PASSWORD_LENGTH] = '\0';
+        passwordCreated = true;
+    } else {
+        passwordCreated = false;
+    }
+}
+\end{lstlisting}
 
 \subsection{Password Verification}
 
@@ -148,6 +250,12 @@ the door or allows the user to change their pass code.
 If the pass code is incorrect, the counter increases by 
 one and an error message is displayed on the LCD.
 
+
+
+\subsection{Keypad Configuration}
+    The keypad was configured using the
+    \texttt{keypad\_get\_key()} function. This function scans through each row of the keypad matrix by setting them to a low signal one at a time. The function then scans through each column of the keypad and identifies the location of the pressed key by detecting the column pulled to LOW. The function also includes implementation that detects key releases, ensuring that a single pressed key is not stored as multiple inputs.
+
 \subsection{System Lockout}
 
 After three failed attempts, the system calls the 
@@ -158,15 +266,138 @@ the system prevents any further attempts. Once the
 lockout period ends, the user can attempt to enter 
 their pass code again.
 
-\subsection{Section 2}
-\label{sec:section2}
+\subsection{Software Integration Overview}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% TESTING AND RESULTS
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Testing and Results}
-\label{sec:template}
-Explain how the system was tested and evaluated. Include evidence such as measurements, screenshots, waveforms, serial output, debugging observations, or other technical results that demonstrate the system’s behavior.
+The main focus of this portion of the electronic door lock project
+was integrating the individual software components developed into one organized program. Each component was initially developed separately, with different functions responsible for
+tasks such as keypad input, LCD communication, password creation,
+and EEPROM storage. The challenge was bringing these individual
+sections together so that they could operate as one complete
+system.
+
+The program was developed using Embedded C in MPLAB X IDE with
+the XC8 compiler for the PIC18F46K22 microcontroller. During
+integration, the individual functions were organized into a
+single program structure. This required reviewing the existing
+code, identifying the purpose of each function, and making sure
+that the functions could be called in the correct order.
+
+Rather than having multiple main functions for the individual
+portions of the project, the separate sections were incorporated
+into one main function. This allowed the microcontroller to
+control the overall operation of the electronic door lock from
+one central location.
+
+\subsection{Combining the Individual Code Sections}
+
+One of the most important steps during implementation was
+organizing the functions responsible for each part of the system.
+Each function had a specific responsibility, but the functions
+also depended on one another to complete the password-entry
+process.
+
+The main functions incorporated into the combined program
+included:
+
+\begin{itemize}
+    \item \textbf{\texttt{hardware\_init()}:}
+    Initializes the microcontroller hardware and prepares the
+    connected peripherals for operation.
+
+    \item \textbf{\texttt{loadPassword()}:}
+    Retrieves the previously saved password from the
+    microcontroller's EEPROM.
+
+    \item \textbf{\texttt{createPassword()}:}
+    Allows the user to establish a password when one has not
+    already been saved.
+
+    \item \textbf{\texttt{enterPassword()}:}
+    Handles the password-entry process and allows the system
+    to check the user's input.
+\end{itemize}
+
+The functions were kept separate to maintain an organized
+program structure. This made the code easier to follow, debug,
+and modify without placing all of the system's operations
+inside the main function.
+
+\subsection{Main Function Integration}
+
+After organizing the individual functions, they were
+incorporated into one main function. The main function acts
+as the central control structure of the program and determines
+the order in which the different components operate.
+
+First, \texttt{hardware\_init()} is called to initialize the
+hardware. Next, \texttt{loadPassword()} retrieves the previously
+stored password from EEPROM. The program then checks the
+\texttt{passwordCreated} variable to determine whether a
+password already exists. If no password has been created,
+the program calls \texttt{createPassword()}.
+
+Once the password initialization process is complete, the
+program enters an infinite loop. Within this loop,
+\texttt{enterPassword()} is continuously called to allow
+the user to enter a password.
+
+The combined main function is shown in
+Listing~\ref{lst:main_function}.
+
+\begin{lstlisting}[
+    caption={Combined main function for the electronic door lock.},
+    label={lst:main_function}
+]
+void main(void)
+{
+    // Initialize hardware
+    hardware_init();
+
+    // Retrieve saved password from EEPROM
+    loadPassword();
+
+    // If no password exists, create one
+    if (!passwordCreated)
+    {
+        createPassword();
+    }
+
+    // Main door lock operation
+    while (1)
+    {
+        // Ask user to enter password
+        enterPassword();
+    }
+}
+\end{lstlisting}
+
+\subsection{Program Flow and Function Coordination}
+
+The order of the function calls was an important design
+decision because certain operations needed to occur before
+others. For example, the hardware had to be initialized
+before the program could use the connected peripherals.
+Similarly, the saved password needed to be retrieved before
+the system could verify a password entered by the user.
+
+The overall program flow can be summarized as follows:
+
+\begin{enumerate}
+    \item Initialize the hardware and connected peripherals.
+    \item Retrieve the previously saved password from EEPROM.
+    \item Check whether a password has already been created.
+    \item If no password exists, prompt the user to create one.
+    \item Continuously accept password entries through the keypad.
+    \item Use the password verification process to determine
+    whether the entered password is correct.
+\end{enumerate}
+
+Organizing the program in this sequence allowed the individual
+functions to work together while keeping their responsibilities
+separate.
+
+\section{Testing and Results}
+\label{sec:testing_results}
 
 \subsection{Password Verification}
 
@@ -188,32 +419,117 @@ seconds before allowing the user to attempt to enter
 their passcode again. While in this state, a message will
 be displayed on an LCD.
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% CHALLENGES AND DEBUGGING
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Challenges and Debugging}
-\label{sec:challenges_and_debugging}
-Discuss the major technical problems encountered during development and how they were resolved.
+\subsection{Software Integration Testing}
 
-\subsection{Section 1}
-\label{sec:section1}
+Testing the combined program was important to ensure that
+the individual software components could operate together
+without disrupting the overall program flow. Instead of
+evaluating each function only as a separate portion of code,
+attention was given to how the functions interacted after
+being integrated into the main program.
+
+The main function was reviewed to ensure that hardware
+initialization occurred first, followed by password retrieval
+and password creation when necessary. The continuous loop
+was also included to ensure that the password-entry function
+remained active during normal operation.
+
+The following areas were considered during the integration
+and debugging process:
+
+\begin{itemize}
+    \item \textbf{Hardware Initialization:}
+    Checked that the initialization function was called
+    before the program attempted to use the connected
+    peripherals.
+
+    \item \textbf{EEPROM Integration:}
+    Checked that the password-loading function was included
+    in the startup sequence and that the program used the
+    password-created condition to determine whether a new
+    password was needed.
+
+    \item \textbf{Function Coordination:}
+    Reviewed the order of the function calls to ensure that
+    password creation and password entry occurred at the
+    appropriate stages.
+
+    \item \textbf{Main Loop:}
+    Included an infinite loop to continuously call the
+    password-entry function after the startup process
+    was complete.
+
+    \item \textbf{Code Integration:}
+    Reviewed the combined source code to identify conflicting
+    function definitions, missing dependencies, and issues
+    caused by combining separate program sections.
+\end{itemize}
+
+The combined main function provided a central structure
+for coordinating the different parts of the project. The
+final evaluation should also include the group's actual
+hardware observations, such as LCD messages, keypad
+responses, and whether the saved password could be
+retrieved after restarting the system.
+
+\section{Challenges and Debugging}
+\label{sec:challenges_debugging}
 
 \subsection{Clock Frequency Mismatch}
-
 One issue encountered during testing was a mismatch 
 in the clock frequency, which caused the lockout 
 period to last longer than intended. This issue was 
 identified and quickly resolved by correcting the clock configuration.
 
-\subsection{Section2}
-\label{sec:section2}
+\subsection{Incorrect Key Detection}
+Another issue that occurred while testing the system software was inaccuracies in detecting the value of the pressed key. When testing keypad configuration using a set of test LEDs to output the binary representation of each key value, the LEDs displayed incorrect patterns corresponding to each key. Wiring issues were found to be the root of this outcome. Specifically, pull-up resistors were connected the keypad to pull the column pins to a high signal when no key has been pressed.
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% CONCLUSION
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Conclusion}
+\subsection{Software Integration Challenges}
+
+One of the biggest challenges during the project was
+combining the individual portions of code into one program.
+Since different group members worked on separate components,
+the original code was not initially organized around one
+shared main function. Each section had its own purpose and
+structure, so integrating everything required reviewing
+how the functions depended on one another.
+
+Another challenge was organizing the program flow. The
+system needed to initialize the hardware before using the
+keypad and LCD, retrieve the saved password before attempting
+password verification, and create a new password only when
+one had not already been stored. To address this, the main
+function was organized so that each operation occurred in
+the correct sequence.
+
+Integrating the different functions also required making
+sure that their names, declarations, and dependencies were
+consistent throughout the program. The source and header
+files had to be included properly so that the main program
+could access the functions developed in the separate
+sections. This was especially important when combining
+the LCD and other peripheral-related code.
+
+Another difficulty was maintaining the original functionality
+of each individual component while bringing everything into
+one program. Changes made during integration needed to
+preserve the purpose of the original functions rather than
+replacing their operations with one large section of code.
+
+To address these challenges, the program was organized
+around one main function, while the individual tasks
+remained separated into their own functions. This made it
+easier to identify where an issue occurred and determine
+which part of the program needed to be adjusted.
+
+Overall, the integration process demonstrated that combining
+code involves more than simply placing separate programs
+into one file. The functions must also be organized around
+shared variables, compatible declarations, and a consistent
+sequence of operations.
+
+\section{Conclusion}
 \label{sec:conclusion}
-Summarize the final outcome of the project, including what worked, what limitations remain, and what your group learned from the process.
 
 \subsection{Final Outcome}
 
@@ -230,52 +546,60 @@ implement state transitions through function calls
 and conditional statements, while accounting for 
 different user inputs.
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% REFERENCES
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{References}
-\label{sec:ref}
-All outside sources must be cited in proper IEEE format.
+\subsection{Software Integration Outcome}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% ACKNOWLEDGMENTS
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Acknowledgments section
-\begin{acknowledgments}
-Try to avoid the stilted expression, ``One of us (R.\ B.\ G.) thanks ...'' Instead, try ``R.\ B.\ G.\ thanks ...''  Put sponsor acknowledgments in the unnumbered footnote on the first page. Please include acknowledgments only in the camera-ready version, and NOT in the version of the paper submitted for review (the class will take care of this in \LaTeX).
-\end{acknowledgments}
+One of the most important accomplishments was establishing
+a single main function that coordinated hardware
+initialization, password retrieval, password creation,
+and continuous password entry. This required understanding
+how each individual function operated and determining
+the correct order in which they needed to be called.
 
-% -------------------------------------------------------------------------
-% Either list references using the bibliography style file IEEEtran.bst:
+Although integrating the individual sections presented
+challenges, organizing the program around one main function
+helped create a clearer structure for the overall system.
+The project reinforced the importance of teamwork,
+communication, and testing when developing a
+microcontroller-based application.
 
-% \clearpage
-% The \IEEEtriggeratref{XX} command can be used to move to the next column before the XX-th reference
-% to balance the two columns of the reference section
-% \IEEEtriggeratref{XX}
-\bibliographystyle{IEEEtran}
-\bibliography{refs}
+\clearpage
+\onecolumn
+\appendices
+\section{Finite State Machine Diagram}
+\begin{figure}[H]
+  \centering
+  \reportimage{0.95\textwidth}{newFSM.png}
+  \caption{Electronic Door Lock Finite State Machine}
+  \label{fig:results}
+\end{figure}
+\clearpage
+\section{Circuit Schematic}
+\begin{figure}[H]
+  \centering
+  \reportimage{0.98\textwidth}{schematic.png}
+  \caption{KiCad circuit schematic for the PIC18F46K22 electronic door lock, showing the $3\times 4$ matrix keypad, $16\times 2$ LCD (\texttt{LCD-016N002L}), servo motor (\texttt{M1}) with dedicated battery (\texttt{BT1}), and microcontroller pin assignments.}
+  \label{fig:schematic}
+\end{figure}
+\clearpage
+\twocolumn
 
+\begin{thebibliography}{3}
 
-% or list them by yourself:
-% \begin{thebibliography}{1}
+\bibitem{pic18f46k22_datasheet}
+Microchip Technology Inc., \emph{PIC18(L)F2X/4XK22 28/40/44-Pin, Low-Power, High-Performance Microcontrollers with XLP Technology Data Sheet}, Microchip Technology Inc., Chandler, AZ, USA.
 
-% \bibitem{IEEEXploreReqs}
-% {IEEE {X}plore {R}equirements}, \url{https://conferences.ieeeauthorcenter.ieee.org/write-your-paper/meet-ieee-xplore-requirements/}.
+\bibitem{pic18f46k22_datasheet_integration}
+Microchip Technology Inc., \emph{PIC18(L)F2X/4XK22
+28/40/44-Pin, Low-Power, High-Performance Microcontrollers
+with XLP Technology Data Sheet}. Chandler, AZ, USA:
+Microchip Technology Inc.
 
-% \bibitem{eWilliams1999}
-% E.~Williams, \emph{Fourier Acoustics: Sound Radiation and Nearfield Acoustic Holography}.\hskip 1em plus 0.5em minus 0.4em\relax London, UK: Academic Press, 1999.
+\bibitem{adafruit_keypad}
+Adafruit Industries, ``3x4 Matrix Keypad,'' Product ID 3845.
+[Online]. Available:
+\url{https://www.adafruit.com/product/3845}.
+[Accessed: Dec. 8, 2026].
 
-% \bibitem{cJones2026}
-% C.~Jones, A.~Smith, and E.~Roberts, ``A sample paper in conference proceedings,'' in \emph{Proc. ICASSP}, May 2026.
-
-% \bibitem{aSmith2026}
-% A.~Smith, C.~Jones, and E.~Roberts, ``A sample paper in journals,'' \emph{IEEE Trans. Signal Process.}, vol.~74, pp.~1--4, Jan.\ 2026.
-
-% \end{thebibliography}
-
-% Use \section{} to create lettered appendix sections (A, B, etc.).
-% If no separate sections are needed, place the appendix text
-% directly after \appendix.
-\appendix
+\end{thebibliography}
 
 \end{document}
