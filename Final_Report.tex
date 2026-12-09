@@ -53,7 +53,7 @@
   \IfFileExists{#2}{\includegraphics[width=#1,height=0.72\textheight,keepaspectratio]{#2}}%
   {\fbox{\parbox[c][1.5in][c]{0.85\linewidth}{\centering Missing image: \texttt{\detokenize{#2}}}}}}
 \begin{document}
-
+\raggedbottom
 \maketitle
 
 % TODO: Insert group abstract when available.
@@ -188,7 +188,7 @@ Key implementation details in \cref{lst:eeprom_rw} include:
 
 To store and retrieve multi-byte arrays such as the 4-character password, \texttt{EEPROM\_WriteBlock()} and \texttt{EEPROM\_ReadBlock()} iterate over consecutive addresses (\cref{lst:eeprom_block}). Before writing each byte, \texttt{EEPROM\_WriteBlock()} reads the existing value at \texttt{address + i} and skips the write if the byte already matches, minimizing EEPROM wear.
 
-\begin{lstlisting}[caption={Wear-reducing block write and block read functions.},label={lst:eeprom_block}]
+\begin{lstlisting}float=H,[caption={Wear-reducing block write and block read functions.},label={lst:eeprom_block}]
 void EEPROM_WriteBlock(uint16_t address,
                        const void *data, size_t len)
 {
@@ -205,9 +205,8 @@ void EEPROM_ReadBlock(uint16_t address,
 {
     uint8_t *bytes = (uint8_t *)data;
     for (size_t i = 0; i < len; i++) {
-        bytes[i] = EEPROM_Read(address + i);
-    }
-}
+        bytes[i] = EEPROM_Read(address + i); }}
+
 \end{lstlisting}
 
 \subsection{Password Save and Load}
@@ -464,10 +463,17 @@ Details in \cref{lst:servo_int} include:
   \item \textbf Produces PWM using CCP1 compare/toggle
 \end{itemize}
 
-\subsection{Servo interference prevention}
-\label{sec:impl_PWM}
 
-\begin{lstlisting}[caption={Servo interference prevention},label={lst:servo_inter_prev}]
+\subsection{Servo interference prevention}
+\label{sec:impl_servo_interference}
+
+\noindent
+\begin{minipage}{\columnwidth}
+\begin{lstlisting}[
+    caption={Servo interference prevention},
+    label={lst:servo_inter_prev},
+    firstnumber=1
+]
 void __interrupt() door_lock_isr(void)
 {
     if (PIE1bits.CCP1IE && PIR1bits.CCP1IF)
@@ -491,7 +497,7 @@ void __interrupt() door_lock_isr(void)
         CCPR1L = (uint8_t)servoCompareTicks;
     }
 }
-___________________________________________________________________________________
+// ---------------------------------
 
 servo_set_pulse(SERVO_UNLOCKED_US);
 
@@ -502,14 +508,16 @@ while (keypad_get_key() != '*')
 
 servo_set_pulse(SERVO_LOCKED_US);
 \end{lstlisting}
+\end{minipage}
 
 Details in \cref{lst:servo_inter_prev} include:
 \begin{itemize}
-  \item \textbf After each edge, door lock isr schedules the next one, so the 20 ms frames continue while the main program scans for keypad, LCD, or during the lockout state
-  \item \textbf Selects Timer1 Instruction clock and connects CCP1 comparison to Timer1
-  \item \textbf Whenever CCP1 and Timer1 values match, then it toggles RC2
-  \item \textbf Produces PWM using CCP1 compare/toggle
+  \item After each edge, door lock isr schedules the next one, so the 20 ms frames continue while the main program scans for keypad, LCD, or during the lockout state
+  \item Selects Timer1 Instruction clock and connects CCP1 comparison to Timer1
+  \item Whenever CCP1 and Timer1 values match, then it toggles RC2
+  \item Produces PWM using CCP1 compare/toggle
 \end{itemize}
+
 
 \section{Testing and Results}
 \label{sec:testing_results}
