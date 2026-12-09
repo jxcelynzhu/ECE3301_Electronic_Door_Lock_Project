@@ -1,0 +1,268 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+
+\crefname{equation}{}{}
+\Crefname{equation}{Equation}{Equations}
+\crefname{lstlisting}{Listing}{Listings}
+\Crefname{lstlisting}{Listing}{Listings}
+
+\lstset{
+  language=C,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{teal},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=5pt,
+  frame=single,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
+}
+
+\title{Electronic Door Lock}
+
+\author{
+  \IEEEauthorblockN{
+    David Lim, Jacob Hemsley-Alfaro, Jocelyn Zhu, Sophia Magana, and Santiago Deras
+  }
+  \IEEEauthorblockA{
+    Department of Electrical and Computer Engineering\\
+    California State Polytechnic University, Pomona\\
+    ECE 3301: Introduction to Microcontrollers
+  }
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+\section{Preliminary Design}
+\label{sec:preliminary_design}
+
+\section{System Diagram}
+\label{sec:system_diagram}
+
+\section{Implementation}
+\label{sec:implementation}
+
+\subsection{PWM signal specifications}
+\label{sec:impl_PWM}
+
+The servo requires PWM to control and below shows the settings for the PWM signal frame
+
+\begin{lstlisting}[caption={Setting PWM signal specifications},label={lst:pwm_specs}]
+#define SERVO_FRAME_US       20000U
+#define SERVO_LOCKED_US       1500U
+#define SERVO_UNLOCKED_US      500U
+
+static volatile uint16_t servoRequestedTicks = SERVO_LOCKED_US / 2U;
+static uint16_t servoActiveTicks = SERVO_LOCKED_US / 2U;
+static uint16_t servoCompareTicks = 1000U;
+static bool servoHigh = false;
+\end{lstlisting}
+
+Key implementation details in \cref{lst:pwm_specs} include:
+\begin{itemize}
+  \item \textbf{Signal frame shaping:} The frame of the signal for PWM control is noted by the servo specifications.
+  \item \textbf{Duty cycle design:} When system is in locked state, the HIGH is 1.5ms to keep servo horn in horizontal position. When system is in unlocked state, the HIGH is 0.5ms to keep servo in vertical position
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]{SERVO_SIGNAL_SPECS.png}}
+  \caption{PWM datasheet specs}
+  \label{fig:results}
+\end{figure}
+
+\subsection{Servo initialization}
+\label{sec:impl_PWM}
+
+\begin{lstlisting}[caption={Servo Initialization},label={lst:servo_int}]
+void servo_init(void)
+{
+    CCP1CON = 0x00;
+    LATCbits.LATC2 = 0;
+    TRISCbits.TRISC2 = 0;
+
+    T1CON = 0x32;
+    T1GCON = 0x00;
+    PIE1bits.TMR1IE = 0;
+    CCPTMRS0bits.C1TSEL = 0;
+    TMR1H = 0;
+    TMR1L = 0;
+
+    servoRequestedTicks = SERVO_LOCKED_US / 2U;
+    servoActiveTicks = servoRequestedTicks;
+    servoHigh = false;
+    servoCompareTicks = 1000U;
+    CCPR1H = (uint8_t)(servoCompareTicks >> 8);
+    CCPR1L = (uint8_t)servoCompareTicks;
+    CCP1CON = 0x02;
+    PIR1bits.CCP1IF = 0;
+    PIE1bits.CCP1IE = 1;
+    T1CONbits.TMR1ON = 1;
+    INTCONbits.PEIE = 1;
+    INTCONbits.GIE = 1;
+\end{lstlisting}
+
+Details in \cref{lst:servo_int} include:
+\begin{itemize}
+  \item \textbf Uses RC2 as output for servo signal
+  \item \textbf Selects Timer1 Instruction clock and connects CCP1 comparison to Timer1
+  \item \textbf Whenever CCP1 and Timer1 values match, then it toggles RC2
+  \item \textbf Produces PWM using CCP1 compare/toggle
+\end{itemize}
+
+\subsection{Servo interference prevention}
+\label{sec:impl_PWM}
+
+\begin{lstlisting}[caption={Servo interference prevention},label={lst:servo_inter_prev}]
+void __interrupt() door_lock_isr(void)
+{
+    if (PIE1bits.CCP1IE && PIR1bits.CCP1IF)
+    {
+        PIR1bits.CCP1IF = 0;
+
+        if (!servoHigh)        // RC2 just went HIGH.
+        {
+            servoHigh = true;
+            servoActiveTicks = servoRequestedTicks;
+            servoCompareTicks = (uint16_t)(servoCompareTicks + servoActiveTicks);
+        }
+        else                   // RC2 just went LOW.
+        {
+            servoHigh = false;
+            servoCompareTicks = (uint16_t)(servoCompareTicks +
+                (SERVO_FRAME_US / 2U - servoActiveTicks));
+        }
+
+        CCPR1H = (uint8_t)(servoCompareTicks >> 8);
+        CCPR1L = (uint8_t)servoCompareTicks;
+    }
+}
+___________________________________________________________________________________
+
+servo_set_pulse(SERVO_UNLOCKED_US);
+
+while (keypad_get_key() != '*')
+{
+    // Other keys are ignored while unlocked.
+}
+
+servo_set_pulse(SERVO_LOCKED_US);
+\end{lstlisting}
+
+Details in \cref{lst:servo_inter_prev} include:
+\begin{itemize}
+  \item \textbf After each edge, door lock isr schedules the next one, so the 20 ms frames continue while the main program scans for keypad, LCD, or during the lockout state
+  \item \textbf Selects Timer1 Instruction clock and connects CCP1 comparison to Timer1
+  \item \textbf Whenever CCP1 and Timer1 values match, then it toggles RC2
+  \item \textbf Produces PWM using CCP1 compare/toggle
+\end{itemize}
+
+\subsection{Password Verification}
+
+The password verification function was implemented using 
+\texttt{strcmp()} to compare the entered pass code with 
+the stored pass code. If the pass code is correct, the 
+counter resets to zero, and the system either unlocks 
+the door or allows the user to change their pass code. 
+If the pass code is incorrect, the counter increases by 
+one and an error message is displayed on the LCD.
+
+\subsection{Keypad Configuration}
+    The keypad was configured using the
+    \texttt{keypad\_get\_key()} function. This function scans through each row of the keypad matrix by setting them to a low signal one at a time. The function then scans through each column of the keypad and identifies the location of the pressed key by detecting the column pulled to LOW. The function also includes implementation that detects key releases, ensuring that a single pressed key is not stored as multiple inputs.
+
+\subsection{System Lockout}
+
+After three failed attempts, the system calls the 
+\texttt{system\_lockout()} function. The function keeps 
+the servo motor in its locked position and uses a for 
+loop to create a 30-second delay. During this period, 
+the system prevents any further attempts. Once the 
+lockout period ends, the user can attempt to enter 
+their pass code again.
+
+\section{Testing and Results}
+\label{sec:testing_results}
+
+\subsection{Password Verification}
+
+The password verification function was reviewed to 
+determine how the system responded to correct and 
+incorrect passcodes. It compares each digit individually from the
+stored code and the entered code. The expected behavior was for 
+the system to unlock when the correct passcode was 
+entered and increase the counter when an incorrect 
+passcode was entered. Depending on the output, a message will
+be displayed on an LCD.
+
+\subsection{System Lockout}
+
+The system lockout was evaluated based on its response 
+after three incorrect passcode attempts. The intended 
+result was for the system to remain locked for 30 
+seconds before allowing the user to attempt to enter 
+their passcode again. While in this state, a message will
+be displayed on an LCD.
+
+\section{Challenges and Debugging}
+\label{sec:challenges_debugging}
+
+\subsection{Clock Frequency Mismatch}
+One issue encountered during testing was a mismatch 
+in the clock frequency, which caused the lockout 
+period to last longer than intended. This issue was 
+identified and quickly resolved by correcting the clock configuration.
+
+\subsection{Incorrect Key Detection}
+Another issue that occurred while testing the system software was inaccuracies in detecting the value of the pressed key. When testing keypad configuration using a set of test LEDs to output the binary representation of each key value, the LEDs displayed incorrect patterns corresponding to each key. Wiring issues were found to be the root of this outcome. Specifically, pull-up resistors were connected the keypad to pull the column pins to a high signal when no key has been pressed.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+\subsection{Final Outcome}
+
+The password verification and system lockout functions 
+were implemented to provide basic security for the 
+electronic door lock. However, the system is limited 
+to a four-digit passcode and a fixed lockout duration.
+
+\subsection{Lessons Learned}
+
+Throughout this project, We learned how to better define 
+system behavior using an FSM. We also learned how to 
+implement state transitions through function calls 
+and conditional statements, while accounting for 
+different user inputs.
+
+\begin{thebibliography}{1}
+
+\bibitem{pic18f46k22_datasheet}
+Microchip Technology Inc., \emph{PIC18(L)F2X/4XK22 28/40/44-Pin, Low-Power, High-Performance Microcontrollers with XLP Technology Data Sheet}, Microchip Technology Inc., Chandler, AZ, USA.
+
+\end{thebibliography}
+
+\end{document}
